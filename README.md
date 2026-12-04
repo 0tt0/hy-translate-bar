@@ -6,7 +6,7 @@ Translation in your menu bar, with nothing to configure.
 
 Hy Translate (黑燕翻译) is a menu bar dashboard for [Metrix.Bar](https://metrix.bar) that translates selected text, screenshots and typed text with the Tencent Hunyuan translation service — no API key, account or model to fill in.
 
-<img src="screenshot.webp" width="520" alt="The panel: target language and style, input box, streaming result and recent history">
+<img src="docs/screenshot.webp" width="520" alt="The panel: target language and style, input box, streaming result and recent history">
 
 ## Install
 
@@ -35,9 +35,9 @@ The dashboard language follows your Metrix.Bar display language — Chinese for 
 - **Recent history** — the last 20 translations, one click to restore, with a confirmed clear.
 - **Light and dark themes** from the host, and a flat panel surface without an outer shadow.
 
-<img src="screenshot-word.webp" width="520" alt="A word lookup: pronunciation, senses and a bilingual example">
+<img src="docs/screenshot-word.webp" width="520" alt="A word lookup: pronunciation, senses and a bilingual example">
 
-<img src="screenshot-popover.webp" width="520" alt="The selection popover next to the selected text">
+<img src="docs/screenshot-popover.webp" width="520" alt="The selection popover next to the selected text">
 
 ## Using it
 

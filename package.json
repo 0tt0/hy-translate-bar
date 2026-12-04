@@ -13,5 +13,10 @@
   "devDependencies": {
     "esbuild": "^0.25.10"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.11.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
 }

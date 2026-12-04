@@ -6,7 +6,7 @@
 
 黑燕翻译（Hy Translate）是一个 [Metrix.Bar](https://metrix.bar) 菜单栏看板：用腾讯混元翻译服务翻译划词、截图与输入的文本 —— 不需要填写 API Key、账号或模型。
 
-<img src="screenshot.webp" width="520" alt="面板：目标语言与风格、输入框、流式结果与最近历史">
+<img src="docs/screenshot.webp" width="520" alt="面板：目标语言与风格、输入框、流式结果与最近历史">
 
 ## 安装
 
@@ -35,9 +35,9 @@ GitHub 渲染 Markdown 时会剥离自定义协议，所以这里以可复制文
 - **最近历史** —— 最近 20 条翻译，一键回填，清空需二次确认。
 - **浅色 / 深色主题**跟随宿主；面板是扁平表面，没有外层阴影。
 
-<img src="screenshot-word.webp" width="520" alt="查词：音标、释义与双语例句">
+<img src="docs/screenshot-word.webp" width="520" alt="查词：音标、释义与双语例句">
 
-<img src="screenshot-popover.webp" width="520" alt="选区旁的划词浮窗">
+<img src="docs/screenshot-popover.webp" width="520" alt="选区旁的划词浮窗">
 
 ## 怎么用
 
