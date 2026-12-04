@@ -1,0 +1,2228 @@
+<bar protocol-version="0"
+     id="hy-translate"
+     title="Hy Translate"
+     version="0.1.0"
+     min-app-version="0.4.1"
+     license="Apache-2.0"
+     category="productivity"
+     placements="menubar"
+     open-mode="flyout"
+     window-style="standard"
+     material="transparent"
+     keep-alive="true"
+     description="Translate selected text, screenshots and typed text with the Tencent Hunyuan translation service. No API key or account needed."
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22currentColor%22%3E%3Cpath%20d%3D%22M5%2015v2a2%202%200%200%200%201.85%201.994L7%2019h3v2H7a4%204%200%200%201-4-4v-2zm13-5l4.4%2011h-2.155l-1.201-3h-4.09l-1.199%203h-2.154L16%2010zm-1%202.885L15.753%2016h2.492zM8%202v2h4v7H8v3H6v-3H2V4h4V2zm9%201a4%204%200%200%201%204%204v2h-2V7a2%202%200%200%200-2-2h-3V3zM6%206H4v3h2zm4%200H8v3h2z%22%2F%3E%3C%2Fsvg%3E">
+
+  <locale lang="zh-Hans" title="黑燕翻译" description="用腾讯混元翻译服务翻译划词、截图与输入的文本，无需 API Key 或账号。" />
+
+  <permissions>
+    <network origin="https://translate.hunyuan.tencent.com" />
+    <network origin="https://dict.youdao.com" />
+    <selection-text />
+  </permissions>
+
+  <inputs>
+    <input name="targetLang" type="select" label="Target language" default="auto"
+           help="Used when the panel selection is set to Auto. Auto translates into the app language, or into the opposite language when the text is already in the app language.">
+      <locale lang="zh-Hans" label="目标语言" help="面板语言下拉为「自动」时生效。自动模式会译为界面语言；若原文已是界面语言，则译为对照语言。" />
+    <option value="auto" label="Auto"><locale lang="zh-Hans" label="自动" /></option>
+    <option value="zh" label="Chinese (Simplified)"><locale lang="zh-Hans" label="简体中文" /></option>
+    <option value="zh-TR" label="Chinese (Traditional)"><locale lang="zh-Hans" label="繁体中文" /></option>
+    <option value="yue" label="Cantonese"><locale lang="zh-Hans" label="粤语" /></option>
+    <option value="en" label="English"><locale lang="zh-Hans" label="英语" /></option>
+    <option value="ja" label="Japanese"><locale lang="zh-Hans" label="日语" /></option>
+    <option value="ko" label="Korean"><locale lang="zh-Hans" label="韩语" /></option>
+    <option value="fr" label="French"><locale lang="zh-Hans" label="法语" /></option>
+    <option value="de" label="German"><locale lang="zh-Hans" label="德语" /></option>
+    <option value="es" label="Spanish"><locale lang="zh-Hans" label="西班牙语" /></option>
+    <option value="pt" label="Portuguese"><locale lang="zh-Hans" label="葡萄牙语" /></option>
+    <option value="ru" label="Russian"><locale lang="zh-Hans" label="俄语" /></option>
+    <option value="ar" label="Arabic"><locale lang="zh-Hans" label="阿拉伯语" /></option>
+    <option value="it" label="Italian"><locale lang="zh-Hans" label="意大利语" /></option>
+    <option value="th" label="Thai"><locale lang="zh-Hans" label="泰语" /></option>
+    <option value="tr" label="Turkish"><locale lang="zh-Hans" label="土耳其语" /></option>
+    <option value="vi" label="Vietnamese"><locale lang="zh-Hans" label="越南语" /></option>
+    <option value="ms" label="Malay"><locale lang="zh-Hans" label="马来语" /></option>
+    <option value="id" label="Indonesian"><locale lang="zh-Hans" label="印尼语" /></option>
+    <option value="fil" label="Filipino"><locale lang="zh-Hans" label="菲律宾语" /></option>
+    <option value="hi" label="Hindi"><locale lang="zh-Hans" label="印地语" /></option>
+    <option value="pl" label="Polish"><locale lang="zh-Hans" label="波兰语" /></option>
+    <option value="cs" label="Czech"><locale lang="zh-Hans" label="捷克语" /></option>
+    <option value="nl" label="Dutch"><locale lang="zh-Hans" label="荷兰语" /></option>
+    <option value="km" label="Khmer"><locale lang="zh-Hans" label="高棉语" /></option>
+    <option value="my" label="Burmese"><locale lang="zh-Hans" label="缅甸语" /></option>
+    <option value="fa" label="Persian"><locale lang="zh-Hans" label="波斯语" /></option>
+    <option value="gu" label="Gujarati"><locale lang="zh-Hans" label="古吉拉特语" /></option>
+    <option value="ur" label="Urdu"><locale lang="zh-Hans" label="乌尔都语" /></option>
+    <option value="te" label="Telugu"><locale lang="zh-Hans" label="泰卢固语" /></option>
+    <option value="mr" label="Marathi"><locale lang="zh-Hans" label="马拉地语" /></option>
+    <option value="he" label="Hebrew"><locale lang="zh-Hans" label="希伯来语" /></option>
+    <option value="bn" label="Bengali"><locale lang="zh-Hans" label="孟加拉语" /></option>
+    <option value="ta" label="Tamil"><locale lang="zh-Hans" label="泰米尔语" /></option>
+    <option value="uk" label="Ukrainian"><locale lang="zh-Hans" label="乌克兰语" /></option>
+    <option value="bo" label="Tibetan"><locale lang="zh-Hans" label="藏语" /></option>
+    <option value="kk" label="Kazakh"><locale lang="zh-Hans" label="哈萨克语" /></option>
+    <option value="mn" label="Mongolian"><locale lang="zh-Hans" label="蒙古语" /></option>
+    <option value="ug" label="Uyghur"><locale lang="zh-Hans" label="维吾尔语" /></option>
+    </input>
+    <input name="style" type="select" label="Translation style" default="default"
+           help="Optional tone for the translation; Default keeps the source tone.">
+      <locale lang="zh-Hans" label="翻译风格" help="可选的译文语气；「默认」保持原文语气。" />
+    <option value="default" label="Default"><locale lang="zh-Hans" label="默认" /></option>
+    <option value="academic" label="Academic"><locale lang="zh-Hans" label="学术论文" /></option>
+    <option value="casual" label="Casual"><locale lang="zh-Hans" label="口语" /></option>
+    <option value="science" label="Popular science"><locale lang="zh-Hans" label="科普" /></option>
+    <option value="business" label="Business"><locale lang="zh-Hans" label="商务" /></option>
+    <option value="news" label="News"><locale lang="zh-Hans" label="新闻" /></option>
+    <option value="promo" label="Promotional"><locale lang="zh-Hans" label="营销文案" /></option>
+    <option value="novel" label="Novel"><locale lang="zh-Hans" label="小说" /></option>
+    <option value="legal" label="Legal"><locale lang="zh-Hans" label="法律合同" /></option>
+    </input>
+    <input name="shortcut" type="shortcut" label="Translate shortcut" default="" placeholder="CmdOrCtrl+Shift+T"
+           help="Optional global shortcut: translates the selected text and opens the popover, or opens the panel when nothing is selected. Reading the selection requires the Selected text permission.">
+      <locale lang="zh-Hans" label="翻译快捷键" placeholder="CmdOrCtrl+Shift+T" help="可选全局快捷键：有选区时翻译并弹出浮窗，无选区时打开面板。读取选区需要开启「读取选中文本」权限。" />
+    </input>
+  </inputs>
+
+  <selection-actions>
+    <action id="translate" title="Translate" icon="ri:translate-2" min-length="1" max-length="8000" match="any" present="popover">
+      <locale lang="zh-Hans" title="翻译" />
+    </action>
+    <action id="word" title="Look up" icon="ri:book-open-line" min-length="1" max-length="64" match="word" present="popover">
+      <locale lang="zh-Hans" title="查词" />
+    </action>
+  </selection-actions>
+
+  <docs><![CDATA[No API key, account or model to configure: Hy Translate signs in anonymously to the Tencent Hunyuan translation service on first use.
+
+- Select text in any app and pick "Translate" (or "Look up" for a single word) on the selection bar, or use the optional global shortcut in Settings.
+- Type or paste text in the panel and press Cmd/Ctrl+Enter; drop or paste an image, or capture a screen region, to translate recognized text (screenshot OCR runs locally on macOS only).
+- Target language and style can be changed in Settings or in the panel; the last 20 translations stay in local history.
+
+Text you translate is sent to the Tencent Hunyuan translation service. This is an unofficial, anonymous client of that service: availability, rate limits and results are not guaranteed, and it is not affiliated with or endorsed by Tencent. Verify important translations.]]><locale lang="zh-Hans"><![CDATA[无需填写 API Key、账号或模型：黑燕翻译首次使用时自动匿名登录腾讯混元翻译服务。
+
+- 在任意应用中划词后，在划词栏选择「翻译」（单个单词可选「查词」），或在设置里配置全局快捷键。
+- 在面板输入或粘贴文本后按 Cmd/Ctrl+Enter；拖入、粘贴图片或截屏选区可识别文字后翻译（截图 OCR 仅 macOS 本机可用）。
+- 目标语言与风格可在设置或面板里切换，最近 20 条翻译保存在本地历史。
+
+被翻译的文本会发送到腾讯混元翻译服务。本看板是该服务的非官方匿名客户端：不保证可用性、限流与翻译结果，与腾讯无隶属或授权关系。重要内容请自行核验译文。]]></locale></docs>
+
+  <script apis="audio clipboard crypto desktop-capture localStorage ocr shell shortcut"><![CDATA[
+// src/constants.js
+var BASE = "https://translate.hunyuan.tencent.com";
+var LOGIN_PATH = "/api/login/anon";
+var TRANSLATE_PATH = "/api/v1/translate";
+var X_SOURCE = "pc_plugin";
+var MAX_CHARS = 1e4;
+var TIMEOUT_MS = 45e3;
+var REFRESH_LEAD_MS = 6e4;
+var HISTORY_KEY = "hy-translate.history";
+var HISTORY_MAX = 20;
+var HISTORY_SHOWN = 6;
+var HISTORY_FIELD_MAX = 2e3;
+var HISTORY_SENSES_MAX = 3;
+var FLUSH_MS = 50;
+var COPY_FLASH_MS = 1500;
+var ACTION_WIDTH = 136;
+var PANEL = { width: 440, height: 520, maxWidth: 560 };
+var POPOVER = { width: 440, height: 340 };
+var TTS_ORIGIN = "https://dict.youdao.com";
+var TTS_PATH = "/dictvoice";
+var TTS_MAX = 64;
+var MAX_IMAGE_BYTES = 8 << 20;
+var FILE_CHUNK = 1 << 20;
+var OCR_LANGS = ["zh-Hans", "zh-Hant", "en-US", "ja-JP", "ko-KR"];
+
+// src/langs.js
+var LANGS = [
+  { code: "zh", zh: "\u7B80\u4F53\u4E2D\u6587", en: "Chinese (Simplified)" },
+  { code: "zh-TR", zh: "\u7E41\u4F53\u4E2D\u6587", en: "Chinese (Traditional)" },
+  { code: "yue", zh: "\u7CA4\u8BED", en: "Cantonese" },
+  { code: "en", zh: "\u82F1\u8BED", en: "English" },
+  { code: "ja", zh: "\u65E5\u8BED", en: "Japanese" },
+  { code: "ko", zh: "\u97E9\u8BED", en: "Korean" },
+  { code: "fr", zh: "\u6CD5\u8BED", en: "French" },
+  { code: "de", zh: "\u5FB7\u8BED", en: "German" },
+  { code: "es", zh: "\u897F\u73ED\u7259\u8BED", en: "Spanish" },
+  { code: "pt", zh: "\u8461\u8404\u7259\u8BED", en: "Portuguese" },
+  { code: "ru", zh: "\u4FC4\u8BED", en: "Russian" },
+  { code: "ar", zh: "\u963F\u62C9\u4F2F\u8BED", en: "Arabic" },
+  { code: "it", zh: "\u610F\u5927\u5229\u8BED", en: "Italian" },
+  { code: "th", zh: "\u6CF0\u8BED", en: "Thai" },
+  { code: "tr", zh: "\u571F\u8033\u5176\u8BED", en: "Turkish" },
+  { code: "vi", zh: "\u8D8A\u5357\u8BED", en: "Vietnamese" },
+  { code: "ms", zh: "\u9A6C\u6765\u8BED", en: "Malay" },
+  { code: "id", zh: "\u5370\u5C3C\u8BED", en: "Indonesian" },
+  { code: "fil", zh: "\u83F2\u5F8B\u5BBE\u8BED", en: "Filipino" },
+  { code: "hi", zh: "\u5370\u5730\u8BED", en: "Hindi" },
+  { code: "pl", zh: "\u6CE2\u5170\u8BED", en: "Polish" },
+  { code: "cs", zh: "\u6377\u514B\u8BED", en: "Czech" },
+  { code: "nl", zh: "\u8377\u5170\u8BED", en: "Dutch" },
+  { code: "km", zh: "\u9AD8\u68C9\u8BED", en: "Khmer" },
+  { code: "my", zh: "\u7F05\u7538\u8BED", en: "Burmese" },
+  { code: "fa", zh: "\u6CE2\u65AF\u8BED", en: "Persian" },
+  { code: "gu", zh: "\u53E4\u5409\u62C9\u7279\u8BED", en: "Gujarati" },
+  { code: "ur", zh: "\u4E4C\u5C14\u90FD\u8BED", en: "Urdu" },
+  { code: "te", zh: "\u6CF0\u5362\u56FA\u8BED", en: "Telugu" },
+  { code: "mr", zh: "\u9A6C\u62C9\u5730\u8BED", en: "Marathi" },
+  { code: "he", zh: "\u5E0C\u4F2F\u6765\u8BED", en: "Hebrew" },
+  { code: "bn", zh: "\u5B5F\u52A0\u62C9\u8BED", en: "Bengali" },
+  { code: "ta", zh: "\u6CF0\u7C73\u5C14\u8BED", en: "Tamil" },
+  { code: "uk", zh: "\u4E4C\u514B\u5170\u8BED", en: "Ukrainian" },
+  { code: "bo", zh: "\u85CF\u8BED", en: "Tibetan" },
+  { code: "kk", zh: "\u54C8\u8428\u514B\u8BED", en: "Kazakh" },
+  { code: "mn", zh: "\u8499\u53E4\u8BED", en: "Mongolian" },
+  { code: "ug", zh: "\u7EF4\u543E\u5C14\u8BED", en: "Uyghur" }
+];
+var LANG_CODES = new Set(LANGS.map((item) => item.code));
+var ALIASES = {
+  "zh-tw": "zh-TR",
+  "zh-hant": "zh-TR",
+  "zh-hk": "zh-TR",
+  in: "id",
+  tl: "fil"
+};
+var STYLES = [
+  { value: "default", zh: "\u9ED8\u8BA4", en: "Default" },
+  { value: "academic", zh: "\u5B66\u672F\u8BBA\u6587", en: "Academic" },
+  { value: "casual", zh: "\u53E3\u8BED", en: "Casual" },
+  { value: "science", zh: "\u79D1\u666E", en: "Popular science" },
+  { value: "business", zh: "\u5546\u52A1", en: "Business" },
+  { value: "news", zh: "\u65B0\u95FB", en: "News" },
+  { value: "promo", zh: "\u8425\u9500\u6587\u6848", en: "Promotional" },
+  { value: "novel", zh: "\u5C0F\u8BF4", en: "Novel" },
+  { value: "legal", zh: "\u6CD5\u5F8B\u5408\u540C", en: "Legal" }
+];
+var STYLE_CODES = {
+  academic: "academic_paper",
+  casual: "daily_spoken",
+  science: "popular_science",
+  business: "business_formal",
+  news: "news_report",
+  promo: "promotion_copy",
+  legal: "legal_contract"
+};
+var SCENES = {
+  auto: "web_auto",
+  selection: "web_selection",
+  word: "web_selection_word"
+};
+function normalizeLang(code) {
+  const raw = String(code ?? "").trim();
+  if (!raw || raw.toLowerCase() === "auto") return "auto";
+  if (LANG_CODES.has(raw)) return raw;
+  const lower = raw.toLowerCase();
+  if (ALIASES[lower]) return ALIASES[lower];
+  if (LANG_CODES.has(lower)) return lower;
+  const base = lower.split("-")[0];
+  return LANG_CODES.has(base) ? base : ALIASES[base] ?? raw;
+}
+function isStyle(value) {
+  return STYLES.some((item) => item.value === value);
+}
+function langLabel(code, zh) {
+  const item = LANGS.find((entry) => entry.code === code);
+  return item ? zh ? item.zh : item.en : "";
+}
+function uiBaseLang(uiLocale) {
+  switch (uiLocale) {
+    case "zh-Hans":
+      return "zh";
+    case "zh-Hant":
+      return "zh-TR";
+    case "ja":
+      return "ja";
+    case "ko":
+      return "ko";
+    default:
+      return "en";
+  }
+}
+var CJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g;
+var LATIN = /[A-Za-z\u00c0-\u024f]/g;
+function scriptRatio(text) {
+  const sample = String(text ?? "").slice(0, 2e3);
+  const cjk = (sample.match(CJK) || []).length;
+  const latin = (sample.match(LATIN) || []).length;
+  const total = cjk + latin;
+  return total ? { cjk: cjk / total, latin: latin / total } : { cjk: 0, latin: 0 };
+}
+function pickAutoTarget(text, uiLocale) {
+  const base = uiBaseLang(uiLocale);
+  const ratio = scriptRatio(text);
+  const alreadyBase = base === "en" ? ratio.latin >= 0.7 : ratio.cjk >= 0.3;
+  if (!alreadyBase) return base;
+  return base === "en" ? "zh" : "en";
+}
+function detectedInfo(value) {
+  if (typeof value === "string") return { code: value, label: "" };
+  if (value && typeof value === "object") {
+    return {
+      code: typeof value.code === "string" ? value.code : "",
+      label: typeof value.label === "string" ? value.label : ""
+    };
+  }
+  return { code: "", label: "" };
+}
+
+// src/state.js
+var state = {
+  /** 设置页里的默认值（<inputs>）。 */
+  inputs: { targetLang: "auto", style: "default", shortcut: "" },
+  /** 面板 / 浮窗里的会话级覆盖；null 表示沿用设置值。 */
+  targetOverride: null,
+  styleOverride: null,
+  draft: "",
+  source: "",
+  sourceApp: "",
+  truncated: false,
+  scene: SCENES.auto,
+  /** idle | recognizing | streaming | done | stopped | error */
+  status: "idle",
+  output: "",
+  word: null,
+  detected: null,
+  /** 多段翻译的进度（仅流式期间有值）。 */
+  parts: { index: 0, total: 0 },
+  elapsedMs: 0,
+  error: null,
+  /** 每次重置结果自增，强制 MarkdownStream 重挂载。 */
+  renderKey: 0,
+  pinned: false,
+  showSource: false,
+  copied: false,
+  speaking: false,
+  toast: null,
+  confirmClear: false,
+  dropHover: false,
+  shortcutError: "",
+  history: [],
+  historyLoaded: false,
+  /** 渲染决策需要的能力（其余能力在调用点用 host.can 探测）。 */
+  support: {
+    capture: false,
+    ocr: false,
+    ocrLanguages: [],
+    transfer: false,
+    clipboard: false,
+    screenRecording: false
+  }
+};
+var target = () => state.targetOverride ?? state.inputs.targetLang;
+var style = () => state.styleOverride ?? state.inputs.style;
+var busy = () => state.status === "streaming" || state.status === "recognizing";
+var paintTimer = null;
+function invalidate() {
+  try {
+    $metrix.invalidate();
+  } catch {
+  }
+}
+function repaint() {
+  clearTimeout(paintTimer);
+  paintTimer = null;
+  invalidate();
+}
+function repaintSoon() {
+  if (paintTimer != null) return;
+  paintTimer = setTimeout(() => {
+    paintTimer = null;
+    invalidate();
+  }, FLUSH_MS);
+}
+function applyInputs(inputs) {
+  if (!inputs) return;
+  state.inputs = {
+    targetLang: normalizeLang(inputs.targetLang ?? "auto") || "auto",
+    style: isStyle(inputs.style) ? inputs.style : "default",
+    shortcut: String(inputs.shortcut ?? "").trim()
+  };
+}
+function resetResult({ source = "", sourceApp = "", truncated = false, scene = SCENES.auto } = {}) {
+  state.source = source;
+  state.sourceApp = sourceApp;
+  state.truncated = truncated;
+  state.scene = scene;
+  state.status = "idle";
+  state.output = "";
+  state.word = null;
+  state.detected = null;
+  state.parts = { index: 0, total: 0 };
+  state.elapsedMs = 0;
+  state.error = null;
+  state.showSource = false;
+  state.copied = false;
+  state.renderKey += 1;
+}
+function setFailure(value) {
+  state.status = "error";
+  state.error = value;
+  repaint();
+}
+function clearFailure() {
+  if (!state.error) return;
+  state.error = null;
+  state.status = state.output ? "stopped" : "idle";
+  repaint();
+}
+var toastSeq = 0;
+function toast(title, type = "info") {
+  state.toast = { seq: ++toastSeq, title, type };
+  repaint();
+}
+var copyTimer = null;
+function flashCopied() {
+  state.copied = true;
+  repaint();
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    state.copied = false;
+    repaint();
+  }, COPY_FLASH_MS);
+}
+function resetUi() {
+  clearTimeout(paintTimer);
+  clearTimeout(copyTimer);
+  paintTimer = copyTimer = null;
+  state.pinned = false;
+  state.showSource = false;
+  state.copied = false;
+  state.speaking = false;
+  state.toast = null;
+  state.confirmClear = false;
+  state.dropHover = false;
+}
+
+// src/history.js
+var store = () => typeof localStorage === "undefined" ? null : localStorage;
+var cut = (value) => String(value ?? "").slice(0, HISTORY_FIELD_MAX);
+function trimWord(word) {
+  if (!word) return null;
+  return {
+    pronunciation: cut(word.pronunciation),
+    senses: (word.senses ?? []).slice(0, HISTORY_SENSES_MAX).map((sense) => ({
+      pos: cut(sense.pos),
+      definition: cut(sense.definition),
+      contextMatch: !!sense.contextMatch,
+      exampleSource: cut(sense.exampleSource),
+      exampleTarget: cut(sense.exampleTarget)
+    }))
+  };
+}
+var isEntry = (item) => !!item && typeof item.source === "string" && typeof item.output === "string";
+function save() {
+  try {
+    store()?.setItem(HISTORY_KEY, JSON.stringify(state.history));
+  } catch {
+  }
+}
+function loadHistory() {
+  if (state.historyLoaded) return;
+  state.historyLoaded = true;
+  try {
+    const parsed = JSON.parse(store()?.getItem(HISTORY_KEY) ?? "null");
+    if (Array.isArray(parsed)) state.history = parsed.filter(isEntry).slice(0, HISTORY_MAX);
+  } catch {
+  }
+}
+function pushHistory(entry) {
+  const item = {
+    source: cut(entry.source),
+    output: cut(entry.output),
+    target: cut(entry.target),
+    style: cut(entry.style),
+    scene: cut(entry.scene),
+    detected: cut(entry.detected?.code),
+    word: trimWord(entry.word),
+    at: Date.now()
+  };
+  if (!item.source && !item.output) return;
+  const same = (old) => old.source === item.source && old.target === item.target && old.style === item.style && old.scene === item.scene;
+  state.history = [item, ...state.history.filter((old) => !same(old))].slice(0, HISTORY_MAX);
+  save();
+}
+function clearHistory() {
+  state.history = [];
+  save();
+}
+
+// src/host.js
+async function can(name, options2) {
+  try {
+    return options2 === void 0 ? await $metrix.caniuse(name) : await $metrix.caniuse(name, options2);
+  } catch {
+    return false;
+  }
+}
+function quiet(fn) {
+  try {
+    return fn();
+  } catch {
+    return void 0;
+  }
+}
+async function quietAsync(fn) {
+  try {
+    return await fn();
+  } catch {
+    return void 0;
+  }
+}
+var log = (...args) => quiet(() => $metrix.log(...args));
+async function copyText(text) {
+  if (!await can("clipboard")) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function openURL(url) {
+  if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return;
+  if (await can("openURL")) await quietAsync(() => $metrix.openURL(url));
+}
+var openScreenRecording = () => quiet(() => $metrix.settings.openSystemPermission("screen-recording")?.catch?.(() => {
+}));
+async function readSelection() {
+  if (!await can("selection.text")) return null;
+  return quietAsync(() => $metrix.system("selection.text"));
+}
+async function openPopover(anchor) {
+  if (!await can("selectionPopover.open")) return null;
+  return quietAsync(() => $metrix.selectionPopover.open(anchor ? { anchor } : {}));
+}
+async function setPinned(pinned) {
+  if (!await can("selectionPopover.setPinned")) return null;
+  return quietAsync(() => $metrix.selectionPopover.setPinned(pinned));
+}
+async function closePopover() {
+  if (await can("selectionPopover.close")) await quietAsync(() => $metrix.selectionPopover.close());
+}
+async function openPanel() {
+  if (await can("panel.open")) await quietAsync(() => $metrix.panel.open());
+}
+
+// src/i18n.js
+var STRINGS = {
+  "zh-Hans": {
+    "Hy Translate": "\u9ED1\u71D5\u7FFB\u8BD1",
+    "Translate": "\u7FFB\u8BD1",
+    "Auto": "\u81EA\u52A8",
+    "Type or paste text to translate\u2026": "\u8F93\u5165\u6216\u7C98\u8D34\u8981\u7FFB\u8BD1\u7684\u5185\u5BB9\u2026",
+    "Translating\u2026": "\u6B63\u5728\u7FFB\u8BD1\u2026",
+    "Recognizing\u2026": "\u6B63\u5728\u8BC6\u522B\u6587\u5B57\u2026",
+    "Looking up\u2026": "\u6B63\u5728\u67E5\u8BCD\u2026",
+    "Stopped": "\u5DF2\u505C\u6B62",
+    "Source": "\u539F\u6587",
+    "Show source": "\u5C55\u5F00\u539F\u6587",
+    "Hide source": "\u6536\u8D77\u539F\u6587",
+    "Truncated": "\u5DF2\u622A\u65AD",
+    "Recent": "\u6700\u8FD1",
+    "Clear history": "\u6E05\u7A7A\u5386\u53F2",
+    "Clear 1 history item?": "\u6E05\u7A7A 1 \u6761\u5386\u53F2\u8BB0\u5F55\uFF1F",
+    "Clear {n} history items?": "\u6E05\u7A7A {n} \u6761\u5386\u53F2\u8BB0\u5F55\uFF1F",
+    "Recent translations will be removed. This can\u2019t be undone.": "\u6700\u8FD1\u7684\u7FFB\u8BD1\u8BB0\u5F55\u4F1A\u88AB\u5220\u9664\uFF0C\u4E14\u65E0\u6CD5\u6062\u590D\u3002",
+    "Clear": "\u6E05\u7A7A",
+    "Cancel": "\u53D6\u6D88",
+    "Copy": "\u590D\u5236",
+    "Copied": "\u5DF2\u590D\u5236",
+    "Retry": "\u91CD\u8BD5",
+    "Dismiss": "\u77E5\u9053\u4E86",
+    "Stop": "\u505C\u6B62",
+    "Pin": "\u56FA\u5B9A",
+    "Unpin": "\u53D6\u6D88\u56FA\u5B9A",
+    "Close": "\u5173\u95ED",
+    "Screenshot OCR": "\u622A\u56FE OCR",
+    "Paste image": "\u7C98\u8D34\u56FE\u7247",
+    "Clear input": "\u6E05\u7A7A\u8F93\u5165",
+    "Drop to OCR and translate": "\u677E\u624B\u8BC6\u522B\u6587\u5B57\u5E76\u7FFB\u8BD1",
+    "Nothing to translate yet": "\u8FD8\u6CA1\u6709\u53EF\u7FFB\u8BD1\u7684\u5185\u5BB9",
+    "Type, paste, select text anywhere, or drop an image.": "\u8F93\u5165\u3001\u7C98\u8D34\u3001\u5728\u4EFB\u610F\u4F4D\u7F6E\u5212\u8BCD\uFF0C\u6216\u62D6\u5165\u56FE\u7247\u3002",
+    "Translation failed": "\u7FFB\u8BD1\u5931\u8D25",
+    "Request failed. Please retry.": "\u8BF7\u6C42\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+    "Anonymous sign-in failed.": "\u533F\u540D\u767B\u5F55\u5931\u8D25\u3002",
+    "Sign-in expired": "\u767B\u5F55\u5DF2\u5931\u6548",
+    "Your session expired. Retry to sign in again.": "\u767B\u5F55\u5DF2\u5931\u6548\uFF0C\u91CD\u8BD5\u4F1A\u81EA\u52A8\u91CD\u65B0\u767B\u5F55\u3002",
+    "Content was blocked": "\u5185\u5BB9\u88AB\u670D\u52A1\u7AEF\u62E6\u622A",
+    "Too many requests. Try again later.": "\u8BF7\u6C42\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+    "Couldn\u2019t capture screen": "\u65E0\u6CD5\u622A\u5C4F",
+    "Screen recording access is off": "\u672A\u5F00\u542F\u5C4F\u5E55\u5F55\u5236\u6743\u9650",
+    "Open Settings": "\u6253\u5F00\u7CFB\u7EDF\u8BBE\u7F6E",
+    "Couldn\u2019t recognize text": "\u65E0\u6CD5\u8BC6\u522B\u6587\u5B57",
+    "Screenshot OCR is only available on macOS.": "\u622A\u56FE OCR \u4EC5\u5728 macOS \u4E0A\u53EF\u7528\u3002",
+    "Couldn\u2019t read that image.": "\u65E0\u6CD5\u8BFB\u53D6\u8FD9\u5F20\u56FE\u7247\u3002",
+    "Image too large": "\u56FE\u7247\u8FC7\u5927",
+    "Images must be under 8 MiB.": "\u56FE\u7247\u9700\u5C0F\u4E8E 8 MiB\u3002",
+    "No text found in the image.": "\u56FE\u7247\u91CC\u6CA1\u6709\u8BC6\u522B\u5230\u6587\u5B57\u3002",
+    "Couldn\u2019t copy to clipboard.": "\u65E0\u6CD5\u590D\u5236\u5230\u526A\u8D34\u677F\u3002",
+    "Shortcut unavailable: {err}": "\u5FEB\u6377\u952E\u4E0D\u53EF\u7528\uFF1A{err}",
+    "Detected {lang}": "\u68C0\u6D4B\u5230 {lang}",
+    "{n} chars": "{n} \u5B57\u7B26",
+    "Segment {n}/{m}": "\u7B2C {n}/{m} \u6BB5",
+    "Play pronunciation": "\u6717\u8BFB",
+    "Stop pronunciation": "\u505C\u6B62\u6717\u8BFB",
+    "Pronunciation": "\u97F3\u6807",
+    "Senses": "\u91CA\u4E49",
+    "Example": "\u4F8B\u53E5",
+    "Matches context": "\u7B26\u5408\u8BED\u5883",
+    "Screenshot": "\u622A\u56FE",
+    "Dropped image": "\u62D6\u5165\u7684\u56FE\u7247",
+    "Pasted image": "\u7C98\u8D34\u7684\u56FE\u7247"
+  }
+};
+function detectLocale() {
+  const tags = typeof navigator !== "undefined" ? navigator.languages || [navigator.language] : [];
+  for (const tag of tags.filter(Boolean)) {
+    const lower = String(tag).toLowerCase();
+    if (/^zh-(hant|tw|hk|mo)/.test(lower)) return "zh-Hant";
+    if (lower.startsWith("zh")) return "zh-Hans";
+    for (const code of ["ja", "ko", "en"]) {
+      if (lower.startsWith(code)) return code;
+    }
+  }
+  return "en";
+}
+var UI_LOCALE = detectLocale();
+var UI_LANG = UI_LOCALE.startsWith("zh") ? "zh-Hans" : "en";
+var ZH = UI_LANG === "zh-Hans";
+var MESSAGES = STRINGS[UI_LANG] || {};
+var tr = (key) => MESSAGES[key] ?? key;
+var fill = (key, vars) => tr(key).replace(/\{(\w+)\}/g, (_, name) => vars && vars[name] != null ? String(vars[name]) : "");
+
+// src/capabilities.js
+function uiOcrLang() {
+  switch (UI_LOCALE) {
+    case "zh-Hans":
+      return "zh-Hans";
+    case "zh-Hant":
+      return "zh-Hant";
+    case "ja":
+      return "ja-JP";
+    case "ko":
+      return "ko-KR";
+    default:
+      return "en-US";
+  }
+}
+async function probeCapabilities() {
+  const [capture, ocr, transfer, clipboard, screenRecording] = await Promise.all([
+    can("desktop.captureRegion"),
+    can("ocr"),
+    can("render.panel.transfer"),
+    can("clipboard"),
+    can("settings.openSystemPermission.screen-recording")
+  ]);
+  let ocrLanguages = [];
+  if (ocr) {
+    const first = uiOcrLang();
+    const candidates = [first, ...OCR_LANGS.filter((lang) => lang !== first)];
+    const flags = await Promise.all(candidates.map((lang) => can("ocr", { languages: [lang] })));
+    ocrLanguages = candidates.filter((_, index) => flags[index]);
+  }
+  const next = { capture, ocr, ocrLanguages, transfer, clipboard, screenRecording };
+  if (JSON.stringify(next) === JSON.stringify(state.support)) return;
+  Object.assign(state.support, next);
+  repaint();
+}
+
+// src/hy/error.js
+var tagged = (code, message, extra) => Object.assign(new Error(message), { code, ...extra });
+
+// src/hy/session.js
+var deviceId = null;
+var session = null;
+var inflight = null;
+var valid = () => !!session?.token && (!session.expiresAt || Date.now() < session.expiresAt - REFRESH_LEAD_MS);
+async function login(signal) {
+  if (!deviceId) deviceId = crypto.randomUUID();
+  let res;
+  try {
+    res = await fetch(BASE + LOGIN_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json", "x-source": X_SOURCE },
+      body: JSON.stringify({ deviceId }),
+      signal
+    });
+  } catch (err) {
+    throw tagged("login", String(err?.message || err));
+  }
+  if (!res.ok) {
+    throw tagged("upstream", `HTTP ${res.status}`, { status: res.status });
+  }
+  const data = await res.json().catch(() => null);
+  const userId = data?.userId ?? data?.user_id;
+  const token = data?.token;
+  if (typeof userId !== "string" || !userId || typeof token !== "string" || !token) {
+    throw tagged("login", "Unexpected anonymous sign-in response.");
+  }
+  const maxAge = Number(data?.maxAge ?? data?.max_age ?? 0);
+  session = {
+    userId,
+    token,
+    expiresAt: Number.isFinite(maxAge) && maxAge > 0 ? Date.now() + maxAge * 1e3 : 0
+  };
+  return session;
+}
+function authorize(signal) {
+  if (valid()) return Promise.resolve(session);
+  inflight ??= login(signal).finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+function reauthorize(signal) {
+  session = null;
+  return authorize(signal);
+}
+
+// src/hy/sse.js
+var newResult = () => ({ text: "", detected: null, error: "", blocked: false });
+function parseFrame(frame, out) {
+  let done = false;
+  let delta = "";
+  let detected = null;
+  for (const line of String(frame).split(/\r?\n/)) {
+    if (!line.startsWith("data:")) continue;
+    const payload2 = line.slice(5).trim();
+    if (!payload2) continue;
+    if (payload2 === "[DONE]") {
+      done = true;
+      continue;
+    }
+    let data;
+    try {
+      data = JSON.parse(payload2);
+    } catch {
+      continue;
+    }
+    if (data?.error) {
+      out.error = String(data.error.message || data.error);
+      continue;
+    }
+    if (!out.detected) {
+      const info = detectedInfo(data?.detected_language);
+      if (info.code) {
+        out.detected = info;
+        detected = info;
+      }
+    }
+    const choice = data?.choices?.[0];
+    const piece = choice?.delta?.content;
+    if (typeof piece === "string" && piece) delta += piece;
+    const finish2 = choice?.finish_reason;
+    if (finish2 === "stop") done = true;
+    else if (finish2 === "content_filter") out.blocked = true;
+    else if (finish2 === "error") out.error ||= "upstream finish_reason=error";
+  }
+  out.text += delta;
+  return { done, delta, detected };
+}
+
+// src/hy/word.js
+var MAX_SENSES = 6;
+function repair(text) {
+  return text.replace(/("(?:[^"\\]|\\.)*")\s*:\s*([^"{\[\s,}][^,}]*?)\s*(?=[,}])/g, (whole, key, raw) => {
+    const value = raw.trim();
+    if (/^(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)$/.test(value)) return whole;
+    return `${key}:"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+  });
+}
+function closedString(source, key) {
+  const at = source.indexOf(`"${key}":`);
+  if (at < 0) return "";
+  let i = at + key.length + 3;
+  while (source[i] === " " || source[i] === "	" || source[i] === "\n") i += 1;
+  if (source[i] !== '"') return "";
+  i += 1;
+  let out = "";
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === "\\") {
+      out += source[i + 1] ?? "";
+      i += 2;
+      continue;
+    }
+    if (ch === '"') return out;
+    out += ch;
+    i += 1;
+  }
+  return "";
+}
+function closedSenses(source) {
+  const at = source.indexOf('"senses":');
+  if (at < 0) return [];
+  const start = source.indexOf("[", at);
+  if (start < 0) return [];
+  const found = [];
+  let depth = 0;
+  let opened = -1;
+  let inString = false;
+  let escaped = false;
+  for (let i = start + 1; i < source.length; i += 1) {
+    const ch = source[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === "{") {
+      if (depth === 0) opened = i;
+      depth += 1;
+    } else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0 && opened >= 0) {
+        found.push(source.slice(opened, i + 1));
+        opened = -1;
+      }
+    } else if (ch === "]" && depth === 0) {
+      break;
+    }
+  }
+  return found;
+}
+var isSense = (value) => !!value && typeof value === "object";
+function toSense(raw) {
+  const sense = typeof raw === "string" ? safeParse(raw) : raw;
+  if (!isSense(sense)) return null;
+  return {
+    pos: String(sense?.pos?.label || sense?.pos?.code || ""),
+    definition: String(sense?.definition ?? ""),
+    contextMatch: sense?.is_context_match === true,
+    exampleSource: String(sense?.example?.source_text ?? ""),
+    exampleTarget: String(sense?.example?.translated_text ?? "")
+  };
+}
+function safeParse(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    try {
+      return JSON.parse(repair(text));
+    } catch {
+      return null;
+    }
+  }
+}
+var polish = (word) => {
+  if (!word) return null;
+  return {
+    text: word.text,
+    pronunciation: word.pronunciation ?? "",
+    senses: (word.senses ?? []).filter((sense) => sense?.definition).slice(0, MAX_SENSES)
+  };
+};
+function parseWordPartial(text) {
+  const source = String(text ?? "");
+  if (!source.startsWith("{")) return null;
+  const translated = closedString(source, "translated_text");
+  if (!translated) return null;
+  return {
+    text: translated,
+    pronunciation: ipaOf(source),
+    senses: closedSenses(source).map(toSense).filter((sense) => sense?.definition).slice(0, MAX_SENSES)
+  };
+}
+function ipaOf(source) {
+  const at = source.indexOf('"pronunciation"');
+  if (at < 0) return "";
+  const chunk = source.slice(at);
+  const quoted = closedString(chunk, "text");
+  if (quoted) return quoted;
+  const bare = chunk.match(/"text":\s*([^",}]+)\s*[},]/);
+  return bare ? bare[1].trim() : "";
+}
+function parseWord(text) {
+  const raw = String(text ?? "");
+  if (!raw.trim().startsWith("{")) return null;
+  const data = safeParse(raw);
+  if (!isSense(data)) return null;
+  const translated = data?.translated_text;
+  if (typeof translated !== "string" || !translated.trim()) return null;
+  const pronunciation = data?.pronunciation?.text;
+  return polish({
+    text: translated,
+    pronunciation: typeof pronunciation === "string" ? pronunciation : "",
+    senses: Array.isArray(data.senses) ? data.senses.map(toSense).filter(Boolean) : []
+  });
+}
+
+// src/hy/segments.js
+var BREAKS = ["\u3002", "\uFF01", "\uFF1F", "\uFF1B", ". ", "! ", "? ", "; "];
+function cutAt(text, limit) {
+  const newline = text.lastIndexOf("\n", limit);
+  if (newline >= limit / 2) return newline;
+  for (const mark of BREAKS) {
+    const at = text.lastIndexOf(mark, limit);
+    if (at >= limit / 2) return at + mark.length;
+  }
+  return limit;
+}
+function splitSegments(text, max = MAX_CHARS) {
+  const source = String(text ?? "").replace(/\r\n/g, "\n").trim();
+  if (!source) return [];
+  if (source.length <= max) return [source];
+  const segments = [];
+  for (const paragraph of source.split(/\n{2,}/)) {
+    let rest = paragraph.trim();
+    while (rest.length > max) {
+      const cut2 = cutAt(rest, max);
+      segments.push(rest.slice(0, cut2).trim());
+      rest = rest.slice(cut2).trim();
+    }
+    if (rest) segments.push(rest);
+  }
+  return segments.filter(Boolean);
+}
+
+// src/hy/index.js
+var FRAME_SEP = /\r?\n\r?\n/;
+async function upstreamError(res) {
+  const detail = await res.text().catch(() => "");
+  let message = detail.slice(0, 300);
+  try {
+    const parsed = JSON.parse(detail);
+    message = parsed?.error?.message || parsed?.message || message;
+  } catch {
+  }
+  return tagged("upstream", message || `HTTP ${res.status}`, { status: res.status });
+}
+async function readStream(res, out, hooks) {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const isWord = hooks.scene === SCENES.word;
+  const emit = (step) => {
+    if (step.delta) {
+      const word = isWord ? parseWordPartial(out.text) : null;
+      if (word) hooks.onWord?.(word);
+      else if (!isWord) hooks.onDelta?.(step.delta);
+    }
+    if (step.detected) hooks.onDetected?.(step.detected);
+  };
+  let buffer = "";
+  let finished = false;
+  try {
+    while (!finished) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let match;
+      while (match = FRAME_SEP.exec(buffer)) {
+        const step = parseFrame(buffer.slice(0, match.index), out);
+        buffer = buffer.slice(match.index + match[0].length);
+        emit(step);
+        if (step.done) {
+          finished = true;
+          break;
+        }
+      }
+    }
+    if (!finished && buffer.trim()) emit(parseFrame(buffer, out));
+  } finally {
+    await reader.cancel().catch(() => {
+    });
+  }
+}
+async function readResult(res, hooks) {
+  const out = newResult();
+  if ((res.headers.get("content-type") || "").includes("application/json")) {
+    const data = await res.json().catch(() => null);
+    const text = data?.choices?.[0]?.message?.content ?? data?.translated_text ?? "";
+    out.text = typeof text === "string" ? text : "";
+    out.detected = detectedInfo(data?.detected_language);
+    return out;
+  }
+  await readStream(res, out, hooks);
+  return out;
+}
+function payload({ text, targetLang, scene, style: style2 }) {
+  const body = { source_text: text, source_language: "auto", target_language: targetLang, scene };
+  if (style2 && style2 !== "default") body.style = STYLE_CODES[style2] ?? style2;
+  return body;
+}
+async function attempt(body, options2, fresh) {
+  const auth = fresh ? await reauthorize(options2.signal) : await authorize(options2.signal);
+  const res = await fetch(BASE + TRANSLATE_PATH, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "text/event-stream",
+      "x-source": X_SOURCE,
+      "x-id": auth.userId,
+      "x-token": auth.token
+    },
+    body: JSON.stringify(body),
+    signal: options2.signal
+  });
+  if (res.status === 401 || res.status === 403) {
+    await res.body?.cancel().catch(() => {
+    });
+    return null;
+  }
+  if (!res.ok) throw await upstreamError(res);
+  return readResult(res, options2);
+}
+var blank = (out) => !out.text.trim() && !out.error && !out.blocked;
+function settle(out, scene) {
+  if (out.blocked && !out.text.trim()) throw tagged("blocked", "content blocked");
+  if (out.error && !out.text.trim()) throw tagged("upstream", out.error);
+  if (scene === SCENES.word) {
+    const word = parseWord(out.text) ?? parseWordPartial(out.text);
+    if (word) return { text: word.text, word, detected: out.detected };
+  }
+  if (!out.text.trim()) throw tagged("empty", "empty translation");
+  return { text: out.text, word: null, detected: out.detected };
+}
+async function translateSegment(options2) {
+  const body = payload(options2);
+  let out = await attempt(body, options2, false);
+  if (!out || blank(out)) {
+    out = await attempt(body, options2, true);
+    if (!out) throw tagged("upstream", "unauthorized", { status: 401 });
+  }
+  return settle(out, options2.scene);
+}
+async function translate(options2) {
+  const segments = splitSegments(options2.text);
+  if (!segments.length) return { text: "", word: null, detected: null };
+  if (segments.length === 1) return translateSegment({ ...options2, text: segments[0] });
+  const parts = [];
+  let detected = null;
+  for (const [index, segment] of segments.entries()) {
+    if (options2.signal?.aborted) throw tagged("aborted", "aborted");
+    options2.onProgress?.(index + 1, segments.length);
+    if (index) options2.onDelta?.("\n\n");
+    const part = await translateSegment({
+      ...options2,
+      text: segment,
+      onDetected: (info) => {
+        detected ??= info;
+        options2.onDetected?.(info);
+      }
+    });
+    parts.push(part.text);
+    detected ??= part.detected;
+  }
+  return { text: parts.join("\n\n"), word: null, detected };
+}
+
+// src/errors.js
+var TITLES = {
+  request: "Translation failed",
+  session: "Anonymous sign-in failed.",
+  expired: "Sign-in expired",
+  blocked: "Content was blocked",
+  capture: "Couldn\u2019t capture screen",
+  "screen-permission": "Screen recording access is off",
+  image: "Couldn\u2019t recognize text",
+  unsupported: "Couldn\u2019t recognize text"
+};
+function failure(kind, { title = "", detail = "" } = {}) {
+  return { kind, title: title || tr(TITLES[kind] ?? TITLES.request), detail };
+}
+function reason(err) {
+  const status = Number(err?.status || 0);
+  const raw = (typeof err === "string" ? err : String(err?.message ?? "")).trim();
+  const text = raw.length > 200 ? `${raw.slice(0, 200)}\u2026` : raw;
+  if (status) return `HTTP ${status}${text ? `: ${text}` : ""}`;
+  return text || tr("Request failed. Please retry.");
+}
+function toFailure(err) {
+  const code = err?.code;
+  const status = Number(err?.status || 0);
+  if (code === "blocked") return failure("blocked");
+  if (code === "empty") return failure("expired", { detail: tr("Your session expired. Retry to sign in again.") });
+  if (code === "aborted" || err?.name === "AbortError") return failure("request", { detail: tr("Request failed. Please retry.") });
+  if (code === "login" || status === 401 || status === 403) return failure("session", { detail: reason(err) });
+  if (status === 429) return failure("request", { detail: tr("Too many requests. Try again later.") });
+  return failure("request", { detail: reason(err) });
+}
+
+// src/translate.js
+var current = null;
+var seq = 0;
+function stop() {
+  if (!current) return;
+  current.controller.abort();
+  current = null;
+  if (busy()) {
+    state.status = state.output ? "stopped" : "idle";
+    repaint();
+  }
+}
+function beginRun() {
+  stop();
+  current = { id: ++seq, controller: new AbortController() };
+  return current;
+}
+var isCurrent = (token) => current?.id === token.id;
+function translate2({ text, scene = SCENES.auto, sourceApp = "", truncated = false, keepAlive } = {}) {
+  const source = String(text ?? "").trim();
+  if (!source) return;
+  const token = beginRun();
+  resetResult({ source, sourceApp, truncated, scene });
+  const targetLang = target() === "auto" ? pickAutoTarget(source, UI_LOCALE) : normalizeLang(target());
+  const styleValue = style();
+  state.status = "streaming";
+  repaint();
+  const timer = setTimeout(() => token.controller.abort(), TIMEOUT_MS);
+  const startedAt = Date.now();
+  const task = (async () => {
+    try {
+      const result = await translate({
+        text: source,
+        targetLang,
+        scene,
+        style: styleValue,
+        signal: token.controller.signal,
+        onDelta: (piece) => {
+          if (!isCurrent(token) || !piece) return;
+          const first = !state.output;
+          state.output += piece;
+          if (first) repaint();
+          else repaintSoon();
+        },
+        // 查词：上游吐的是 JSON 信封，这里只接收「已经解析得出的词条」，边到边渲染。
+        onWord: (word) => {
+          if (!isCurrent(token)) return;
+          const first = !state.word;
+          state.word = word;
+          if (first) repaint();
+          else repaintSoon();
+        },
+        onDetected: (info) => {
+          if (isCurrent(token)) state.detected ??= info;
+        },
+        onProgress: (index, total) => {
+          if (!isCurrent(token)) return;
+          state.parts = { index, total };
+          repaint();
+        }
+      });
+      if (!isCurrent(token)) return;
+      state.output = result.text;
+      state.word = result.word;
+      state.detected ??= result.detected;
+      state.elapsedMs = Math.max(1, Date.now() - startedAt);
+      state.status = "done";
+      if (result.text) {
+        pushHistory({
+          source,
+          output: result.text,
+          target: targetLang,
+          style: styleValue,
+          scene,
+          detected: state.detected,
+          word: result.word
+        });
+      }
+      repaint();
+    } catch (err) {
+      if (!isCurrent(token)) return;
+      setFailure(toFailure(err));
+      log("hy-translate request failed:", state.error.detail);
+    } finally {
+      clearTimeout(timer);
+      if (current === token) current = null;
+    }
+  })();
+  keepAlive?.(task);
+  return task;
+}
+function retry() {
+  if (!state.source || busy()) return false;
+  translate2({
+    text: state.source,
+    scene: state.scene,
+    sourceApp: state.sourceApp,
+    truncated: state.truncated
+  });
+  return true;
+}
+var submitDraft = () => translate2({ text: state.draft });
+function setTarget(value) {
+  const next = normalizeLang(value);
+  if (next === target()) return;
+  state.targetOverride = next;
+  if (!retry()) repaint();
+}
+function setStyle(value) {
+  const next = String(value ?? "default");
+  if (next === style()) return;
+  state.styleOverride = next;
+  if (!retry()) repaint();
+}
+function restore(entry) {
+  beginRun();
+  resetResult({ source: entry.source, scene: entry.scene || SCENES.auto });
+  state.draft = entry.source;
+  state.output = entry.output;
+  state.word = entry.word || null;
+  state.detected = entry.detected ? { code: entry.detected, label: "" } : null;
+  if (entry.target) state.targetOverride = normalizeLang(entry.target);
+  if (entry.style) state.styleOverride = entry.style;
+  state.status = "done";
+  repaint();
+}
+
+// src/shortcut.js
+var registered = "";
+async function syncShortcut(accelerator) {
+  const wanted = String(accelerator ?? "").trim();
+  if (wanted === registered) return;
+  state.shortcutError = "";
+  if (!await can("shortcut")) {
+    registered = "";
+    return repaint();
+  }
+  await releaseShortcut();
+  if (wanted) {
+    try {
+      await $metrix.registerShortcut(wanted);
+      registered = wanted;
+    } catch (err) {
+      state.shortcutError = fill("Shortcut unavailable: {err}", { err: String(err?.message ?? err) });
+      log("hy-translate shortcut failed:", String(err));
+    }
+  }
+  repaint();
+}
+async function releaseShortcut() {
+  if (!registered) return;
+  const previous = registered;
+  registered = "";
+  await quietAsync(() => $metrix.unregisterShortcut(previous));
+}
+async function triggerShortcut() {
+  const selection = await readSelection();
+  const text = String(selection?.text ?? "").trim();
+  if (!text) return openPanel();
+  translate2({
+    text,
+    scene: SCENES.selection,
+    sourceApp: selection?.app || "",
+    truncated: !!selection?.truncated
+  });
+  const opened = await openPopover(selection?.bounds);
+  if (opened) {
+    state.pinned = !!opened.pinned;
+    repaint();
+  } else {
+    await openPanel();
+  }
+}
+
+// src/speech.js
+var TTS_LANG = {
+  zh: "zh",
+  "zh-TR": "zh",
+  yue: "zh",
+  en: "en",
+  ja: "ja",
+  ko: "ko",
+  fr: "fr",
+  de: "de",
+  es: "es",
+  pt: "pt",
+  ru: "ru",
+  it: "it",
+  ar: "ar",
+  th: "th",
+  vi: "vi",
+  ms: "ms",
+  id: "id",
+  hi: "hi"
+};
+var player = null;
+var resetTimer = null;
+var speechLang = (code) => TTS_LANG[String(code ?? "")] ?? "";
+function speechURL(text, langCode) {
+  const word = String(text ?? "").trim().slice(0, TTS_MAX);
+  if (!word) return "";
+  const query = new URLSearchParams({ audio: word, type: "2" });
+  const lang = speechLang(langCode);
+  if (lang) query.set("le", lang);
+  return `${TTS_ORIGIN}${TTS_PATH}?${query}`;
+}
+function finish() {
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  if (!state.speaking) return;
+  state.speaking = false;
+  repaint();
+}
+async function stopSpeaking() {
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  const current2 = player;
+  player = null;
+  if (current2) {
+    try {
+      await current2.stop();
+      await current2.close();
+    } catch {
+    }
+  }
+  if (state.speaking) {
+    state.speaking = false;
+    repaint();
+  }
+}
+async function speak(text, langCode) {
+  if (state.speaking) return stopSpeaking();
+  const url = speechURL(text, langCode);
+  if (!url) return;
+  await stopSpeaking();
+  try {
+    player = await $metrix.audio.load({ url });
+    const status = await player.status();
+    state.speaking = true;
+    repaint();
+    await player.play();
+    resetTimer = setTimeout(finish, Math.max(400, (Number(status?.duration) || 2) * 1e3 + 120));
+  } catch (err) {
+    await stopSpeaking();
+    log("hy-translate speech failed:", String(err?.message ?? err));
+  }
+}
+
+// src/clipboard.js
+async function copyOutput() {
+  if (!state.output) return;
+  if (await copyText(state.output)) flashCopied();
+  else toast(tr("Couldn\u2019t copy to clipboard."), "error");
+}
+
+// src/image.js
+var capturing = false;
+function isPermissionError(err) {
+  return /screen.?record|not authoriz|permission|denied|tcc/i.test(String(err?.message ?? err ?? ""));
+}
+function isCanceled(err) {
+  return /cancel/i.test(String(err?.message ?? err ?? ""));
+}
+function bytesOf(data) {
+  if (data instanceof Uint8Array) return data;
+  if (data instanceof ArrayBuffer) return new Uint8Array(data);
+  if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  return new Uint8Array(0);
+}
+function concat(chunks) {
+  const out = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out;
+}
+function parsePaths(input) {
+  const text = typeof input === "string" ? input : new TextDecoder().decode(bytesOf(input));
+  const paths = [];
+  for (const line of text.split(/\r?\n/)) {
+    const raw = line.trim();
+    if (!raw || raw.startsWith("#")) continue;
+    let path = raw;
+    if (/^file:\/\//i.test(raw)) {
+      const stripped = raw.slice(7);
+      try {
+        path = decodeURIComponent(stripped);
+      } catch {
+        path = stripped;
+      }
+    } else if (!raw.startsWith("/") && !/^[a-z]:[\\/]/i.test(raw)) {
+      continue;
+    }
+    if ($metrix.platform === "windows") path = path.replace(/^\/(?=[a-z]:)/i, "").replaceAll("/", "\\");
+    paths.push(path);
+  }
+  return paths;
+}
+async function readFile(path) {
+  const info = await $metrix.files.stat(path);
+  if (info?.type !== "file") throw new Error(tr("Couldn\u2019t read that image."));
+  if (info.size > MAX_IMAGE_BYTES) throw new Error(tr("Images must be under 8 MiB."));
+  const chunks = [];
+  for (let offset = 0; offset < info.size; ) {
+    const chunk = await $metrix.files.read(path, {
+      offset,
+      length: Math.min(FILE_CHUNK, info.size - offset)
+    });
+    if (!chunk?.length) break;
+    chunks.push(chunk);
+    offset += chunk.length;
+  }
+  return concat(chunks);
+}
+function fail(token, kind, options2) {
+  if (isCurrent(token)) setFailure(failure(kind, options2));
+}
+function queue(token, label, load) {
+  resetResult({ sourceApp: label, scene: SCENES.selection });
+  state.status = "recognizing";
+  repaint();
+  setTimeout(async () => {
+    if (!isCurrent(token)) return;
+    try {
+      const bytes = await load();
+      if (isCurrent(token)) await recognize(token, bytes);
+    } catch (err) {
+      fail(token, "image", { detail: reason(err) });
+    }
+  }, 0);
+}
+async function recognize(token, bytes) {
+  if (!bytes?.byteLength) return fail(token, "image", { title: tr("Couldn\u2019t read that image.") });
+  if (bytes.byteLength > MAX_IMAGE_BYTES) {
+    return fail(token, "image", { title: tr("Image too large"), detail: tr("Images must be under 8 MiB.") });
+  }
+  if (!state.support.ocr) {
+    return fail(token, "unsupported", { detail: tr("Screenshot OCR is only available on macOS.") });
+  }
+  const languages = state.support.ocrLanguages;
+  const result = await $metrix.ocr.recognize(bytes, languages.length ? { languages } : void 0);
+  if (!isCurrent(token)) return;
+  const text = String(result?.text ?? "").trim();
+  if (!text) return fail(token, "image", { title: tr("No text found in the image.") });
+  state.draft = text;
+  translate2({ text, scene: SCENES.selection, sourceApp: state.sourceApp });
+}
+async function captureScreen() {
+  if (capturing) return;
+  capturing = true;
+  const token = beginRun();
+  clearFailure();
+  let png;
+  try {
+    png = await $metrix.system("desktop.captureRegion");
+  } catch (err) {
+    if (isCanceled(err)) return;
+    fail(token, isPermissionError(err) ? "screen-permission" : "capture", { detail: reason(err) });
+    return;
+  } finally {
+    capturing = false;
+  }
+  if (png?.byteLength) queue(token, tr("Screenshot"), async () => bytesOf(png));
+}
+function onTransferDrop(event) {
+  state.dropHover = false;
+  if (event?.failed || !event.items?.length) return repaint();
+  const token = beginRun();
+  for (const reps of event.items) {
+    const png = reps?.find?.((rep) => rep?.type === "image/png" && rep.data?.byteLength > 0);
+    if (png) return queue(token, tr("Dropped image"), async () => bytesOf(png.data));
+    for (const rep of reps ?? []) {
+      if (rep?.type !== "text/uri-list" && rep?.type !== "application/x-mygo-file-list") continue;
+      const paths = parsePaths(rep.data);
+      if (paths.length) return queue(token, tr("Dropped image"), () => readFile(paths[0]));
+    }
+  }
+  fail(token, "image", { title: tr("Couldn\u2019t read that image.") });
+}
+function onFileDrop(event) {
+  state.dropHover = false;
+  const path = event?.kind === "files" ? event.paths?.[0] : "";
+  if (!path) return repaint();
+  queue(beginRun(), tr("Dropped image"), () => readFile(path));
+}
+async function onPaste() {
+  if (!navigator.clipboard?.paste) return;
+  let items;
+  try {
+    items = await navigator.clipboard.paste();
+  } catch (err) {
+    return log("hy-translate paste failed:", String(err));
+  }
+  for (const item of items ?? []) {
+    if (item?.type?.startsWith("image/") && item.data?.byteLength) {
+      return queue(beginRun(), tr("Pasted image"), async () => bytesOf(item.data));
+    }
+    if (item?.type === "text/uri-list") {
+      const paths = parsePaths(item.data);
+      if (paths.length) return queue(beginRun(), tr("Pasted image"), () => readFile(paths[0]));
+    }
+  }
+}
+
+// src/format.js
+function clip(text, max) {
+  const flat = String(text ?? "").replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max)}\u2026` : flat;
+}
+function duration(ms) {
+  const value = Number(ms) || 0;
+  return value < 1e3 ? `${Math.round(value)} ms` : `${(value / 1e3).toFixed(1)} s`;
+}
+
+// src/icons.js
+var ICON = {
+  translate: "ri:translate",
+  copy: "ri:file-copy-line",
+  check: "ri:check-line",
+  retry: "ri:refresh-line",
+  stop: "ri:stop-circle-line",
+  close: "ri:close-line",
+  pin: "ri:pushpin-line",
+  pinFill: "ri:pushpin-2-fill",
+  crop: "ri:crop-line",
+  eraser: "ri:eraser-line",
+  trash: "ri:delete-bin-line",
+  warning: "ri:error-warning-line",
+  clipboard: "ri:clipboard-line",
+  speaker: "ri:volume-up-line",
+  speakerOn: "ri:volume-mute-line"
+};
+var TRAY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M5 15v2a2 2 0 0 0 1.85 1.994L7 19h3v2H7a4 4 0 0 1-4-4v-2zm13-5l4.4 11h-2.155l-1.201-3h-4.09l-1.199 3h-2.154L16 10zm-1 2.885L15.753 16h2.492zM8 2v2h4v7H8v3H6v-3H2V4h4V2zm9 1a4 4 0 0 1 4 4v2h-2V7a2 2 0 0 0-2-2h-3V3zM6 6H4v3h2zm4 0H8v3h2z"/></svg>';
+var GLYPH_ICON = `data:image/svg+xml,${encodeURIComponent(TRAY_SVG)}`;
+
+// src/ui/node.js
+var SURFACE = "bg-surface border border-border rounded-[10px]";
+var h = (type, props, ...children) => ({
+  type,
+  props: props || {},
+  children: children.flat().filter((child) => child != null && child !== false)
+});
+var icon = (name, size = 16, color = "textMuted") => h("Icon", {
+  name,
+  width: size,
+  height: size,
+  fontSize: size,
+  ...color ? { textColor: color } : {},
+  shrink: 0
+});
+function iconButton(key, name, label, onClick, { active = false, disabled = false, color = "", shortcut = "" } = {}) {
+  const baseColor = color || (active ? "text" : "textMuted");
+  const hoverColor = color || "text";
+  return h(
+    "ButtonBase",
+    {
+      key,
+      label,
+      tooltip: shortcut ? `${label} (${shortcut})` : label,
+      width: 28,
+      height: 28,
+      radius: 8,
+      alignItems: "center",
+      justify: "center",
+      shrink: 0,
+      textColor: baseColor,
+      ...active ? { background: "surfaceHover" } : {},
+      ...disabled ? { disabled: true, opacity: 0.35 } : {
+        cursor: "pointer",
+        hover: { background: "surfaceHover", textColor: hoverColor },
+        pressed: { background: "surfacePressed", textColor: hoverColor },
+        onClick
+      }
+    },
+    icon(name, 16, null)
+  );
+}
+function toast2() {
+  const shown = state.toast;
+  if (!shown) return null;
+  return h("Toast", {
+    key: `toast-${shown.seq}`,
+    open: true,
+    title: shown.title,
+    ...shown.type ? { type: shown.type } : {},
+    onClose: () => {
+      if (state.toast?.seq === shown.seq) {
+        state.toast = null;
+        repaint();
+      }
+    }
+  });
+}
+function placeholder(name, title, detail, { danger = false, tooltip = "", action = null, compact = false } = {}) {
+  const tip = tooltip ? { tooltip } : {};
+  return h(
+    "Column",
+    { tw: `w-full items-center justify-center ${compact ? "py-5 px-3" : "py-8 px-4"} gap-2` },
+    danger ? icon(name, 24, "danger") : h(
+      "Box",
+      {
+        width: 48,
+        height: 48,
+        radius: 24,
+        background: "surfaceHover",
+        alignItems: "center",
+        justify: "center",
+        shrink: 0
+      },
+      icon(name, 24, "textMuted")
+    ),
+    h("Text", {
+      text: title,
+      tw: "text-[14px] font-semibold text-text text-center",
+      wrap: true,
+      ...tip
+    }),
+    detail ? h("Text", {
+      text: detail,
+      tw: "text-[12px] text-textMuted text-center leading-relaxed",
+      wrap: true,
+      maxLines: 3,
+      ...tip
+    }) : null,
+    action
+  );
+}
+
+// src/ui/selects.js
+var options = (list) => list.map((item) => ({ value: item.value ?? item.code, label: ZH ? item.zh : item.en }));
+var langSelect = (key, width) => h("Select", {
+  key,
+  items: [{ value: "auto", label: tr("Auto") }, ...options(LANGS)],
+  value: target(),
+  width,
+  onChange: setTarget
+});
+var styleSelect = (key, width) => h("Select", {
+  key,
+  items: options(STYLES),
+  value: style(),
+  width,
+  onChange: setStyle
+});
+
+// src/ui/word-card.js
+function speakButton(langCode) {
+  const on = state.speaking;
+  return iconButton(
+    "word-speak",
+    on ? ICON.speakerOn : ICON.speaker,
+    on ? tr("Stop pronunciation") : tr("Play pronunciation"),
+    () => {
+      void speak(state.source, langCode);
+    },
+    { active: on }
+  );
+}
+function wordCard(word, langCode = "") {
+  const children = [];
+  const speaker = speakButton(langCode);
+  if (word.pronunciation) {
+    children.push(
+      h(
+        "Row",
+        { tw: "items-center gap-2 flex-wrap" },
+        h("Text", { text: tr("Pronunciation"), tw: "text-[11px] font-semibold text-textMuted" }),
+        h("Text", { text: word.pronunciation, tw: "text-[13px] text-text font-mono" }),
+        speaker
+      )
+    );
+  }
+  if (word.senses?.length) {
+    children.push(
+      h(
+        "Row",
+        { tw: "w-full items-center justify-between gap-2" },
+        h("Text", { text: tr("Senses"), tw: "text-[11px] font-semibold text-textMuted" }),
+        // 没有音标行时，朗读按钮落在这一行，保证总能点到。
+        word.pronunciation ? null : speaker
+      )
+    );
+    for (const [index, sense] of word.senses.entries()) {
+      children.push(
+        h(
+          "Column",
+          { key: `sense-${index}`, tw: "w-full gap-1" },
+          h(
+            "Row",
+            { tw: "items-start gap-2" },
+            sense.pos ? h("Text", { text: sense.pos, tw: "text-[11px] font-semibold text-accent shrink-0" }) : null,
+            h("Text", {
+              text: sense.definition,
+              tw: "text-[13px] text-text leading-snug flex-1 min-w-0",
+              wrap: true
+            }),
+            sense.contextMatch ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-success shrink-0" }) : null
+          ),
+          sense.exampleSource || sense.exampleTarget ? h(
+            "Column",
+            { tw: "w-full gap-0.5 pl-2 border-l-2 border-border" },
+            h("Text", {
+              text: `${tr("Example")} \xB7 ${sense.exampleSource}`,
+              tw: "text-[12px] text-textMuted leading-snug",
+              wrap: true
+            }),
+            h("Text", {
+              text: sense.exampleTarget,
+              tw: "text-[12px] text-text leading-snug",
+              wrap: true
+            })
+          ) : null
+        )
+      );
+    }
+  }
+  return children.length ? h("Column", { tw: "w-full gap-2" }, children) : null;
+}
+
+// src/ui/result.js
+function metaText() {
+  const parts = [];
+  const code = state.detected?.code;
+  const detected = code ? langLabel(code, ZH) || state.detected.label || code : "";
+  if (detected) parts.push(fill("Detected {lang}", { lang: detected }));
+  const draft = state.draft.trim();
+  if (draft) parts.push(fill("{n} chars", { n: draft.length }));
+  if (state.status === "streaming" && state.parts.total > 1) {
+    parts.push(fill("Segment {n}/{m}", { n: state.parts.index, m: state.parts.total }));
+  }
+  if (state.status === "done" && state.elapsedMs) parts.push(duration(state.elapsedMs));
+  if (state.status === "stopped") parts.push(tr("Stopped"));
+  return parts.join(" \xB7 ");
+}
+var retryButton = (key, disabled) => iconButton(key, ICON.retry, tr("Retry"), retry, { disabled });
+var stopButton = (key) => iconButton(key, ICON.stop, tr("Stop"), stop, { color: "danger" });
+var copyButton = (key) => iconButton(
+  key,
+  state.copied ? ICON.check : ICON.copy,
+  state.copied ? tr("Copied") : tr("Copy"),
+  () => {
+    void copyOutput();
+  },
+  { disabled: !state.output, color: state.copied ? "success" : "" }
+);
+function loading(label) {
+  return h(
+    "Column",
+    { tw: "w-full items-center justify-center py-6 gap-2" },
+    h("Spinner", { width: 20, height: 20 }),
+    h("Text", { text: label, tw: "text-[12px] text-textMuted" })
+  );
+}
+function resultBody(prefix) {
+  if (state.status === "recognizing") return loading(tr("Recognizing\u2026"));
+  if (state.status === "streaming" && state.scene === SCENES.word) {
+    return state.word && wordCard(state.word, state.detected?.code) || loading(tr("Looking up\u2026"));
+  }
+  if (state.status === "streaming" && !state.output) return loading(tr("Translating\u2026"));
+  if (state.word) {
+    const card = wordCard(state.word, state.detected?.code);
+    if (card) return card;
+  }
+  if (!state.output) return null;
+  return h("MarkdownStream", {
+    key: `${prefix}-md-${state.renderKey}`,
+    content: state.output,
+    wrapCode: true,
+    shareSelection: true,
+    reveal: state.status === "streaming" ? { unit: "word", catchUp: 120, fade: 140 } : { unit: "atOnce" },
+    onLink: openURL
+  });
+}
+function sourceBlock(prefix, actions = []) {
+  if (!state.source) {
+    return actions.length ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actions) : null;
+  }
+  const expanded = state.showSource;
+  return h(
+    "Column",
+    { tw: "w-full gap-1" },
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between gap-2 min-w-0" },
+      h(
+        "ButtonBase",
+        {
+          key: `${prefix}-source-toggle`,
+          label: expanded ? tr("Hide source") : tr("Show source"),
+          tooltip: state.source.trim().slice(0, 1e3) || tr("Source"),
+          // 水平不留内边距：标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）。
+          padding: [4, 0],
+          radius: 6,
+          cursor: "pointer",
+          // 显式收缩：长原文时右侧图标按钮不能被挤出卡片。
+          grow: 1,
+          shrink: 1,
+          tw: "min-w-0",
+          hover: { background: "surfaceHover" },
+          onClick: () => {
+            state.showSource = !expanded;
+            repaint();
+          }
+        },
+        h(
+          "Row",
+          { tw: "items-center gap-2 min-w-0 flex-1" },
+          h("Text", {
+            text: expanded ? tr("Hide source") : tr("Source"),
+            tw: "text-[11px] font-semibold text-textMuted shrink-0"
+          }),
+          h("Text", {
+            text: expanded ? state.sourceApp || "" : clip(state.source, 48),
+            tw: "text-[12px] text-textMuted truncate min-w-0",
+            maxLines: 1
+          }),
+          state.truncated ? h("Badge", { text: tr("Truncated") }) : null
+        )
+      ),
+      h("Row", { tw: "items-center gap-1 shrink-0" }, actions)
+    ),
+    expanded ? h(
+      "Scroll",
+      { maxHeight: 96, fillWidth: true },
+      h("Text", { text: state.source, tw: "text-[12px] text-textMuted leading-snug", wrap: true })
+    ) : null
+  );
+}
+function errorView(compact = false) {
+  const error = state.error;
+  if (!error) return null;
+  let action = null;
+  if (error.kind === "screen-permission" && state.support.screenRecording) {
+    action = h("Button", {
+      key: "open-screen-recording",
+      text: tr("Open Settings"),
+      onClick: openScreenRecording
+    });
+  } else if (state.source) {
+    action = h("Button", { key: "error-retry", text: tr("Retry"), onClick: retry });
+  } else {
+    action = h("Button", { key: "error-dismiss", text: tr("Dismiss"), onClick: clearFailure });
+  }
+  return placeholder(ICON.warning, error.title, error.detail, {
+    danger: true,
+    tooltip: error.detail,
+    action,
+    compact
+  });
+}
+var emptyView = (compact = false) => placeholder(
+  ICON.translate,
+  tr("Nothing to translate yet"),
+  tr("Type, paste, select text anywhere, or drop an image."),
+  { compact }
+);
+
+// src/ui/panel.js
+function header() {
+  return h(
+    "Row",
+    { tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+    h(
+      "Row",
+      { tw: "items-center gap-2 flex-1 min-w-0" },
+      icon(ICON.translate, 16, "textMuted"),
+      h("Text", {
+        text: tr("Hy Translate"),
+        tooltip: tr("Hy Translate"),
+        tw: "text-[14px] font-semibold text-text truncate min-w-0",
+        maxLines: 1
+      })
+    ),
+    h(
+      "Row",
+      { tw: "items-center gap-1.5 shrink-0" },
+      styleSelect("panel-style", 96),
+      langSelect("panel-lang", 112)
+    )
+  );
+}
+function dropOverlay() {
+  return h(
+    "Box",
+    {
+      key: "panel-drop",
+      tw: "absolute inset-0 z-10 items-center justify-center rounded-lg border-[1.5px] border-dashed border-accent bg-surfaceHover/90"
+    },
+    h("Text", { text: tr("Drop to OCR and translate"), tw: "text-[12px] text-accent" })
+  );
+}
+function inputArea() {
+  const meta = metaText();
+  const submitHint = $metrix.platform === "darwin" ? "\u2318\u21B5" : "Ctrl+\u21B5";
+  return h(
+    "Column",
+    { tw: "w-full px-4 pt-1 pb-2 gap-2 relative" },
+    state.dropHover ? dropOverlay() : null,
+    h("TextArea", {
+      key: "panel-input",
+      value: state.draft,
+      placeholder: tr("Type or paste text to translate\u2026"),
+      lines: [3, 5],
+      fillWidth: true,
+      onChange: (value) => {
+        state.draft = value;
+        repaint();
+      },
+      onPaste: () => {
+        void onPaste();
+      },
+      shortcuts: { "CmdOrCtrl+Enter": submitDraft }
+    }),
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between gap-2" },
+      h("Text", {
+        text: meta,
+        tooltip: meta,
+        tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
+        maxLines: 1
+      }),
+      h(
+        "Row",
+        { tw: "items-center gap-1 shrink-0" },
+        state.support.capture ? iconButton("panel-ocr", ICON.crop, tr("Screenshot OCR"), () => {
+          void captureScreen();
+        }) : null,
+        state.support.clipboard ? iconButton("panel-paste", ICON.clipboard, tr("Paste image"), () => {
+          void onPaste();
+        }) : null,
+        // 常驻（空输入时禁用），避免出现 / 消失时推挤元信息。
+        iconButton(
+          "panel-clear",
+          ICON.eraser,
+          tr("Clear input"),
+          () => {
+            state.draft = "";
+            repaint();
+          },
+          { disabled: !state.draft }
+        ),
+        // 固定宽度槽：提交按钮与停止按钮等宽，切换时不推挤左侧。
+        busy() ? h(
+          "Row",
+          { key: "panel-action", width: ACTION_WIDTH, shrink: 0, tw: "items-center justify-end" },
+          stopButton("panel-stop")
+        ) : h("PrimaryButton", {
+          key: "panel-action",
+          width: ACTION_WIDTH,
+          shrink: 0,
+          text: `${tr("Translate")} ${submitHint}`,
+          disabled: !state.draft.trim(),
+          onClick: submitDraft
+        })
+      )
+    ),
+    state.shortcutError ? h("Text", { text: state.shortcutError, tw: "text-[11px] text-warning", wrap: true }) : null
+  );
+}
+function resultCard() {
+  return h(
+    "Column",
+    { tw: "w-full rounded-[10px] bg-surfaceHover border border-border p-3 gap-2" },
+    sourceBlock("panel", [retryButton("panel-retry", busy()), copyButton("panel-copy")]),
+    h("Divider"),
+    resultBody("panel")
+  );
+}
+function historyRow(entry, index) {
+  const title = clip(entry.source, 48) || tr("Hy Translate");
+  return h(
+    "ButtonBase",
+    {
+      key: `hist-${index}-${entry.at || 0}`,
+      label: title,
+      fillWidth: true,
+      padding: [8, 10],
+      radius: 8,
+      cursor: "pointer",
+      hover: { background: "surfaceHover" },
+      pressed: { background: "surfacePressed" },
+      onClick: () => {
+        restore(entry);
+      }
+    },
+    h(
+      "Column",
+      { tw: "w-full gap-0.5" },
+      h(
+        "Row",
+        { tw: "w-full items-center justify-between gap-2 min-w-0" },
+        h("Text", {
+          text: title,
+          tw: "text-[13px] font-medium text-text truncate flex-1 min-w-0",
+          maxLines: 1
+        }),
+        h("Text", {
+          text: langLabel(entry.target, ZH),
+          tw: "text-[11px] text-textMuted shrink-0"
+        })
+      ),
+      h("Text", {
+        text: clip(entry.output, 80),
+        tw: "text-[12px] text-textMuted truncate",
+        maxLines: 1
+      })
+    )
+  );
+}
+function historySection() {
+  if (!state.history.length) return null;
+  return h(
+    "Column",
+    { tw: "w-full gap-1.5" },
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between gap-2" },
+      h("Text", { text: tr("Recent"), tw: "text-[12px] font-semibold text-textMuted" }),
+      iconButton("panel-clear-history", ICON.trash, tr("Clear history"), () => {
+        state.confirmClear = true;
+        repaint();
+      })
+    ),
+    h(
+      "Column",
+      { tw: "w-full gap-0.5" },
+      state.history.slice(0, HISTORY_SHOWN).map((entry, index) => historyRow(entry, index))
+    )
+  );
+}
+function dropTargetProps() {
+  const onDragOver = (event) => {
+    const next = !!event?.over;
+    if (state.dropHover === next) return;
+    state.dropHover = next;
+    repaint();
+  };
+  return state.support.transfer ? {
+    transferFormats: ["image/png", "application/x-mygo-file-list", "text/uri-list"],
+    onTransferDrop,
+    onDragOver
+  } : { dropFiles: true, onDrop: onFileDrop, onDragOver };
+}
+function renderPanel() {
+  const shortcuts = state.confirmClear ? {} : {
+    "CmdOrCtrl+R": retry,
+    // 草稿非空时把 ⌘C 留给输入框选区。
+    ...state.output && !state.draft ? { "CmdOrCtrl+C": () => void copyOutput() } : {},
+    ...state.draft ? {
+      Escape: () => {
+        state.draft = "";
+        repaint();
+      }
+    } : {}
+  };
+  return h(
+    "Column",
+    {
+      key: "hy-panel",
+      preferredWidth: PANEL.width,
+      preferredHeight: PANEL.height,
+      fill: true,
+      minHeight: 0,
+      safeArea: true,
+      fontSize: 13,
+      textColor: "text",
+      alignItems: "center",
+      // material="transparent" 去掉了宿主的外层阴影与填充，这里自绘扁平表面。
+      tw: SURFACE,
+      shortcuts,
+      ...dropTargetProps()
+    },
+    // 居中限宽：Window 模式下不让行拉满整屏。
+    h(
+      "Column",
+      { fillWidth: true, maxWidth: PANEL.maxWidth, grow: 1, minHeight: 0 },
+      header(),
+      inputArea(),
+      h(
+        "Scroll",
+        { key: "panel-scroll", grow: 1, minHeight: 0, fillWidth: true, padding: [8, 16, 12, 16] },
+        h(
+          "Column",
+          { tw: "w-full gap-4" },
+          state.status === "error" ? errorView(false) : state.status !== "idle" || state.output ? resultCard() : emptyView(false),
+          historySection()
+        )
+      )
+    ),
+    h("AlertDialog", {
+      key: "confirm-clear-history",
+      open: state.confirmClear,
+      title: state.history.length === 1 ? tr("Clear 1 history item?") : fill("Clear {n} history items?", { n: state.history.length }),
+      message: tr("Recent translations will be removed. This can\u2019t be undone."),
+      buttons: [tr("Clear"), tr("Cancel")],
+      onAction: (index) => {
+        state.confirmClear = false;
+        if (index === 0) clearHistory();
+        repaint();
+      },
+      onDismiss: () => {
+        state.confirmClear = false;
+        repaint();
+      }
+    }),
+    toast2()
+  );
+}
+
+// src/popover.js
+async function togglePin() {
+  const pinned = await setPinned(!state.pinned);
+  if (pinned == null) return;
+  state.pinned = !!pinned;
+  repaint();
+}
+
+// src/ui/popover.js
+function renderPopover() {
+  const meta = metaText();
+  const isBusy = busy();
+  const source = sourceBlock("pop");
+  const pinHint = $metrix.platform === "darwin" ? "\u2318\u21E7P" : "Ctrl+Shift+P";
+  return h(
+    "Column",
+    {
+      key: "hy-popover",
+      width: POPOVER.width,
+      height: POPOVER.height,
+      minHeight: 0,
+      fontSize: 13,
+      textColor: "text",
+      tw: SURFACE,
+      shortcuts: {
+        "CmdOrCtrl+C": () => void copyOutput(),
+        "CmdOrCtrl+R": retry,
+        "CmdOrCtrl+Shift+P": () => void togglePin()
+      }
+    },
+    // 可拖动头部
+    h(
+      "Row",
+      { dragWindow: true, tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+      h(
+        "Row",
+        { tw: "items-center gap-1.5 min-w-0" },
+        styleSelect("pop-style", 96),
+        langSelect("pop-lang", 112)
+      ),
+      h(
+        "Row",
+        { tw: "items-center gap-1 shrink-0" },
+        iconButton(
+          "pop-pin",
+          state.pinned ? ICON.pinFill : ICON.pin,
+          state.pinned ? tr("Unpin") : tr("Pin"),
+          () => void togglePin(),
+          { active: state.pinned, shortcut: pinHint }
+        ),
+        iconButton("pop-close", ICON.close, tr("Close"), () => void closePopover())
+      )
+    ),
+    h("Divider"),
+    // 原文块与头部、结果区、页脚一样内缩 16px；没有原文时不占位。
+    source ? h("Column", { tw: "w-full px-4 py-2" }, source) : null,
+    h(
+      "Scroll",
+      { key: "pop-scroll", grow: 1, minHeight: 0, fillWidth: true, paddingX: 16, paddingY: 10 },
+      state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true)
+    ),
+    h("Divider"),
+    // 底部状态与操作
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between px-4 py-2.5 gap-2" },
+      h("Text", {
+        text: meta,
+        tooltip: meta,
+        tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
+        maxLines: 1
+      }),
+      h(
+        "Row",
+        { tw: "items-center gap-1 shrink-0" },
+        isBusy ? stopButton("pop-stop") : retryButton("pop-retry", !state.source),
+        copyButton("pop-copy")
+      )
+    ),
+    toast2()
+  );
+}
+
+// src/ui/tray.js
+function trayNode() {
+  return {
+    icon: GLYPH_ICON,
+    iconTemplate: true,
+    tooltip: tr("Hy Translate"),
+    error: state.error?.title ?? "",
+    dropFiles: true,
+    onDrop: (event) => {
+      onFileDrop(event);
+      void openPanel();
+    }
+  };
+}
+
+// src/main.js
+var hydrate = (env) => {
+  applyInputs(env?.inputs);
+  loadHistory();
+};
+var handlers = {
+  "selection-action": (payload2) => {
+    applyInputs(payload2?.inputs);
+    translate2({
+      text: payload2?.text ?? "",
+      scene: payload2?.id === "word" ? SCENES.word : SCENES.selection,
+      sourceApp: payload2?.app || "",
+      truncated: !!payload2?.truncated,
+      keepAlive: payload2?.waitUntil
+    });
+  },
+  shortcut: () => void triggerShortcut(),
+  selectionPopover: (payload2) => {
+    if (payload2?.open !== false) return;
+    state.pinned = false;
+    state.showSource = false;
+    repaint();
+  },
+  lifecycle: (payload2) => {
+    switch (payload2?.type) {
+      case "start":
+        void syncShortcut(state.inputs.shortcut);
+        void probeCapabilities();
+        break;
+      case "expand":
+        void probeCapabilities();
+        break;
+      case "collapse":
+        state.dropHover = false;
+        state.confirmClear = false;
+        repaint();
+        break;
+      case "stop":
+        stop();
+        resetUi();
+        void stopSpeaking();
+        void releaseShortcut();
+        break;
+    }
+  }
+};
+var main_default = {
+  async scheduled(env) {
+    hydrate(env);
+    await Promise.all([syncShortcut(state.inputs.shortcut), probeCapabilities()]);
+  },
+  event(name, payload2) {
+    hydrate(payload2);
+    handlers[name]?.(payload2);
+  },
+  render(env) {
+    hydrate(env);
+    return {
+      tray: trayNode(),
+      panel: renderPanel(),
+      selectionPopover: renderPopover()
+    };
+  }
+};
+export {
+  main_default as default
+};
+  ]]></script>
+</bar>

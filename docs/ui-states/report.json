@@ -1,0 +1,857 @@
+[
+  {
+    "name": "01-panel-empty",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image.",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/01-panel-empty.webp"
+  },
+  {
+    "name": "02-panel-draft",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Translate ⌘↵",
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image.",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/02-panel-draft.webp"
+  },
+  {
+    "name": "03-panel-streaming",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "Translating…",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/03-panel-streaming.webp"
+  },
+  {
+    "name": "03b-panel-streaming-output",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/03b-panel-streaming-output.webp"
+  },
+  {
+    "name": "04-panel-done",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 102 chars · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Recent",
+      "The quarterly results exceeded expectations, and…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Clear 1 history item?"
+    ],
+    "image": "docs/ui-states/04-panel-done.webp"
+  },
+  {
+    "name": "05-panel-done-dark",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 102 chars · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Recent",
+      "The quarterly results exceeded expectations, and…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Clear 1 history item?"
+    ],
+    "image": "docs/ui-states/05-panel-done-dark.webp"
+  },
+  {
+    "name": "06-panel-history",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 50 chars · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "Please review the attached contract before Frida…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Recent",
+      "Please review the attached contract before Frida…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "The quarterly results exceeded expectations, and…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Clear 2 history items?"
+    ],
+    "image": "docs/ui-states/06-panel-history.webp"
+  },
+  {
+    "name": "07-panel-confirm-clear",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 102 chars · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Recent",
+      "The quarterly results exceeded expectations, and…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Clear 1 history item?"
+    ],
+    "image": "docs/ui-states/07-panel-confirm-clear.webp"
+  },
+  {
+    "name": "08-panel-drop-hover",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      1
+    ],
+    "overlay_absolute": true,
+    "texts": [
+      "Hy Translate",
+      "Drop to OCR and translate",
+      "102 chars",
+      "Translate ⌘↵",
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image.",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/08-panel-drop-hover.webp"
+  },
+  {
+    "name": "09-panel-stopped",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Stopped",
+      "Translate ⌘↵",
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期。",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/09-panel-stopped.webp"
+  },
+  {
+    "name": "10-panel-shortcut-error",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Shortcut unavailable: already in use",
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image.",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/10-panel-shortcut-error.webp"
+  },
+  {
+    "name": "11-panel-segments",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 12201 chars · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "Quarterly revenue grew by twelve percent. Quarte…",
+      "季度业绩超出预期，团队提前交付了新仪表板。\n\n季度业绩超出预期，团队提前交付了新仪表板。",
+      "Recent",
+      "Quarterly revenue grew by twelve percent. Quarte…",
+      "Chinese (Simplified)",
+      "季度业绩超出预期，团队提前交付了新仪表板。 季度业绩超出预期，团队提前交付了新仪表板。",
+      "Clear 1 history item?"
+    ],
+    "image": "docs/ui-states/11-panel-segments.webp"
+  },
+  {
+    "name": "12-panel-error-session",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Anonymous sign-in failed.",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Translate ⌘↵",
+      "Anonymous sign-in failed.",
+      "HTTP 401: HTTP 401",
+      "Retry",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/12-panel-error-session.webp"
+  },
+  {
+    "name": "13-panel-error-request",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Translation failed",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Translate ⌘↵",
+      "Translation failed",
+      "HTTP 500: upstream exploded",
+      "Retry",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/13-panel-error-request.webp"
+  },
+  {
+    "name": "14-panel-error-ratelimit",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Translation failed",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "102 chars",
+      "Translate ⌘↵",
+      "Translation failed",
+      "Too many requests. Try again later.",
+      "Retry",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/14-panel-error-ratelimit.webp"
+  },
+  {
+    "name": "15-panel-error-blocked",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Content was blocked",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 102 chars",
+      "Translate ⌘↵",
+      "Content was blocked",
+      "Retry",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/15-panel-error-blocked.webp"
+  },
+  {
+    "name": "16-panel-error-expired",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Sign-in expired",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 102 chars",
+      "Translate ⌘↵",
+      "Sign-in expired",
+      "Your session expired. Retry to sign in again.",
+      "Retry",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/16-panel-error-expired.webp"
+  },
+  {
+    "name": "28-panel-capture-canceled",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image.",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/28-panel-capture-canceled.webp"
+  },
+  {
+    "name": "17-panel-word",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English · 1 ms",
+      "Translate ⌘↵",
+      "Source",
+      "serendipity",
+      "Pronunciation",
+      "ˌserənˈdɪpɪti",
+      "Senses",
+      "n.",
+      "无意中发现美好或有价值事物的运气；偶然巧合带来的幸运发现。",
+      "Matches context",
+      "Example · Finding that little bookshop was pure serendipity.",
+      "发现那家小书店纯属机缘巧合。",
+      "Recent"
+    ],
+    "image": "docs/ui-states/17-panel-word.webp"
+  },
+  {
+    "name": "29-panel-word-streaming",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "11 chars",
+      "Looking up…",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/29-panel-word-streaming.webp"
+  },
+  {
+    "name": "31-panel-word-speaking",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Detected English",
+      "Translate ⌘↵",
+      "Source",
+      "serendipity",
+      "Pronunciation",
+      "ˌserənˈdɪpɪti",
+      "Senses",
+      "n.",
+      "偶然的幸运",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/31-panel-word-speaking.webp"
+  },
+  {
+    "name": "30-panel-word-partial",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "11 chars",
+      "Pronunciation",
+      "ˌserənˈdɪpɪti",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/30-panel-word-partial.webp"
+  },
+  {
+    "name": "18-popover-idle",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Nothing to translate yet",
+      "Type, paste, select text anywhere, or drop an image."
+    ],
+    "image": "docs/ui-states/18-popover-idle.webp"
+  },
+  {
+    "name": "19-popover-streaming",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "Translating…"
+    ],
+    "image": "docs/ui-states/19-popover-streaming.webp"
+  },
+  {
+    "name": "20-popover-done",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Detected English · 1 ms"
+    ],
+    "image": "docs/ui-states/20-popover-done.webp"
+  },
+  {
+    "name": "21-popover-pinned",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期，团队提前交付了新仪表板。",
+      "Detected English · 1 ms"
+    ],
+    "image": "docs/ui-states/21-popover-pinned.webp"
+  },
+  {
+    "name": "22-popover-error",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Translation failed",
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "Translation failed",
+      "HTTP 500: upstream exploded",
+      "Retry"
+    ],
+    "image": "docs/ui-states/22-popover-error.webp"
+  },
+  {
+    "name": "23-popover-stopped",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": null,
+    "tray_ok": true,
+    "slots": {},
+    "input_path": null,
+    "overlay_absolute": false,
+    "texts": [
+      "Source",
+      "The quarterly results exceeded expectations, and…",
+      "季度业绩超出预期。",
+      "Stopped"
+    ],
+    "image": "docs/ui-states/23-popover-stopped.webp"
+  },
+  {
+    "name": "24-panel-error-image-empty",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "No text found in the image.",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "No text found in the image.",
+      "Dismiss",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/24-panel-error-image-empty.webp"
+  },
+  {
+    "name": "25-panel-error-image-large",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Image too large",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Image too large",
+      "Images must be under 8 MiB.",
+      "Dismiss",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/25-panel-error-image-large.webp"
+  },
+  {
+    "name": "26-panel-error-unsupported",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Couldn’t recognize text",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Couldn’t recognize text",
+      "Screenshot OCR is only available on macOS.",
+      "Dismiss",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/26-panel-error-unsupported.webp"
+  },
+  {
+    "name": "27-panel-error-screen-permission",
+    "ok": true,
+    "valid": true,
+    "diagnostics": [],
+    "missing": [],
+    "tray_error": "Screen recording access is off",
+    "tray_ok": true,
+    "slots": {
+      "panel-action": 136
+    },
+    "input_path": [
+      0,
+      1,
+      0
+    ],
+    "overlay_absolute": false,
+    "texts": [
+      "Hy Translate",
+      "Translate ⌘↵",
+      "Screen recording access is off",
+      "Screen Recording is off for Metrix.Bar.",
+      "Open Settings",
+      "Clear 0 history items?"
+    ],
+    "image": "docs/ui-states/27-panel-error-screen-permission.webp"
+  }
+]
