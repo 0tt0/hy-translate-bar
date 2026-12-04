@@ -44,7 +44,7 @@ src/
 tests/*.test.js       node --test 单元测试（纯函数 + 编排 + 上游客户端；fetch / $metrix / localStorage 打桩）
 scripts/ui-states.py  各 UI 状态自检（/v0/check + fixture + 截图 + 断言 + 布局稳定性）
 docs/check-fixture*.json  自检用的模拟响应（假数据）
-docs/ui-states/       自检产物：每个状态一张 webp + sheet-N.webp 对照图 + report.json
+docs/ui-states/       自检产物目录：图不入库（.gitignore 忽略），只留 report.json
 ```
 
 依赖方向单向：`ui/* → ui/node|selects|result|word-card → translate|image|clipboard|popover|shortcut|history|capabilities|host|errors|state → hy/* → langs|constants`。`hy/*`、`langs.js`、`format.js`、`errors.js` 不引用 UI，也不读 `$metrix`。
@@ -160,7 +160,7 @@ curl -fsS -X POST -H "$AUTH" -H "Content-Type: application/json" \
 - 浮窗头部下拉与页脚元信息左边缘对齐（像素级，±2 DIP）——页脚不放 Spinner 槽位，忙碌状态由结果区与红色停止按钮表达；
 - 拖入提示必须是绝对定位覆盖层，且与「无悬停」状态相比输入区以下的像素变化 < 0.5%（旧实现插入一行会位移 4.5%）。
 
-产物：`docs/ui-states/<状态>.webp`、`sheet-N.webp`、`report.json`。README 的 3 张截图就是其中的 `04-panel-done` / `17-panel-word` / `20-popover-done`。
+产物：`docs/ui-states/<状态>.webp`、`sheet-N.webp`、`report.json`。**图不入库**（`.gitignore` 忽略 `docs/ui-states/*.webp`），仓库只保留 `report.json` 作为最近一次自检的基线；本地跑一次脚本即全量重生成，README 的 3 张截图就出自其中的 `04-panel-done` / `17-panel-word` / `20-popover-done`。
 
 **打点变体**（脚本内部生成，不进仓库）：把 `auto: "web_auto"` 改成 `auto: "web_selection_word"`、把 `panel: renderPanel()` 改成 `panel: renderPopover()`、或在 `scheduled` 开头注入 `state.status` / `state.error` / `state.pinned` —— 因为这些状态在真实面板里无法通过 UI 触发（宿主不允许注入 `selection-action`，浮窗也不是截图目标）。注意：注入 `state.support.*` 必须在 `probeCapabilities()` 之后，否则会被覆盖。
 
