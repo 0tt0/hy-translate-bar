@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { state, resetResult, applyInputs } from "../src/state.js";
+import { tr } from "../src/i18n.js";
 import {
   translate,
   retry,
@@ -269,7 +270,7 @@ test("401 归一为 session 失败态，且不再重试第三次", async () => {
 
   assert.equal(state.status, "error");
   assert.equal(state.error.kind, "session");
-  assert.match(state.error.title, /Anonymous sign-in failed/);
+  assert.equal(state.error.title, tr("Anonymous sign-in failed."));
   assert.equal(bodies.length, 2);
   assert.equal(state.history.length, 0);
 });
