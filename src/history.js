@@ -11,7 +11,8 @@ function trimWord(word) {
   if (!word) return null;
   return {
     pronunciation: cut(word.pronunciation),
-    senses: (word.senses ?? []).slice(0, HISTORY_SENSES_MAX).map((sense) => ({
+    // 存储可能被外部改坏：senses 不是数组时按空处理，别让 pushHistory 抛
+    senses: (Array.isArray(word.senses) ? word.senses : []).slice(0, HISTORY_SENSES_MAX).map((sense) => ({
       pos: cut(sense.pos),
       definition: cut(sense.definition),
       contextMatch: !!sense.contextMatch,

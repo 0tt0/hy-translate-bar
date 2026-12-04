@@ -17,7 +17,7 @@ Needs **Metrix.Bar 0.4.1 or newer**. Open one of these, then open the downloaded
 Or paste this into your browser's address bar to import straight from the CDN:
 
 ```text
-metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=17439dcce041dd6bb2b6b9239212bf4b005dcb3e051fc9f0a6a18e26bad56660
+metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=ef267f1e9d17372675c137ddd8c6f060d89c126ace0ceb7850eb16e5ee788971
 ```
 
 GitHub strips custom schemes from rendered Markdown, so that link is copyable text rather than a clickable anchor. You can also drag `hy-translate.bar` from this repository onto Metrix.Bar.

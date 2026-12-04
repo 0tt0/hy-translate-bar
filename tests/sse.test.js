@@ -64,3 +64,18 @@ test("一帧里可以有多条 data 行，且兼容 CRLF", () => {
   );
   assert.equal(step.delta, "ab");
 });
+
+test("error 帧：字符串、{message}、{type} 都能读出可读原因，不出现 [object Object]", () => {
+  const cases = [
+    [{ error: "quota exceeded" }, "quota exceeded"],
+    [{ error: { message: "upstream exploded" } }, "upstream exploded"],
+    [{ error: { type: "rate_limit_error" } }, "rate_limit_error"],
+    [{ error: { code: "invalid_request" } }, "invalid_request"],
+    [{ error: {} }, "upstream error"],
+  ];
+  for (const [payload, expected] of cases) {
+    const out = newResult();
+    parseFrame(frame(JSON.stringify(payload)), out);
+    assert.equal(out.error, expected, JSON.stringify(payload));
+  }
+});

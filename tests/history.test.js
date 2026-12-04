@@ -112,3 +112,11 @@ test("clear 清空内存与存储", () => {
   assert.deepEqual(state.history, []);
   assert.equal(JSON.parse(memory.get(HISTORY_KEY)).length, 0);
 });
+
+test("word.senses 被改坏成非数组时不抛，按空义项写入", () => {
+  fresh();
+  loadHistory();
+  pushHistory(entry({ source: "run", output: "跑", word: { pronunciation: "/rʌn/", senses: "not-an-array" } }));
+  assert.equal(state.history.length, 1);
+  assert.deepEqual(state.history[0].word.senses, []);
+});

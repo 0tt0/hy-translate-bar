@@ -17,7 +17,7 @@
 或者把下面这串粘到浏览器地址栏，直接从 CDN 导入：
 
 ```text
-metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=17439dcce041dd6bb2b6b9239212bf4b005dcb3e051fc9f0a6a18e26bad56660
+metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=ef267f1e9d17372675c137ddd8c6f060d89c126ace0ceb7850eb16e5ee788971
 ```
 
 GitHub 会过滤掉 Markdown 里的自定义 scheme，所以这行是待复制的文本而不是可点的链接。也可以把仓库里的 `hy-translate.bar` 直接拖到 Metrix.Bar 上。

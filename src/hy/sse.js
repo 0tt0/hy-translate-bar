@@ -30,7 +30,10 @@ export function parseFrame(frame, out) {
       continue;
     }
     if (data?.error) {
-      out.error = String(data.error.message || data.error);
+      // 上游的 error 可能是字符串，也可能是 { message } 或 { type, code }：不要拼出 "[object Object]"
+      const err = data.error;
+      const text = typeof err === "string" ? err : err.message || err.type || err.code || "";
+      out.error = String(text || "upstream error");
       continue;
     }
     if (!out.detected) {
