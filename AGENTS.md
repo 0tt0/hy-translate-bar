@@ -160,7 +160,7 @@ curl -fsS -X POST -H "$AUTH" -H "Content-Type: application/json" \
 - 浮窗头部下拉与页脚元信息左边缘对齐（像素级，±2 DIP）——页脚不放 Spinner 槽位，忙碌状态由结果区与红色停止按钮表达；
 - 拖入提示必须是绝对定位覆盖层，且与「无悬停」状态相比输入区以下的像素变化 < 0.5%（旧实现插入一行会位移 4.5%）。
 
-产物：`docs/ui-states/<状态>.webp`、`sheet-N.webp`、`report.json`。README 的 4 张截图就是其中的 `04-panel-done` / `05-panel-done-dark` / `17-panel-word` / `20-popover-done`。
+产物：`docs/ui-states/<状态>.webp`、`sheet-N.webp`、`report.json`。README 的 3 张截图就是其中的 `04-panel-done` / `17-panel-word` / `20-popover-done`。
 
 **打点变体**（脚本内部生成，不进仓库）：把 `auto: "web_auto"` 改成 `auto: "web_selection_word"`、把 `panel: renderPanel()` 改成 `panel: renderPopover()`、或在 `scheduled` 开头注入 `state.status` / `state.error` / `state.pinned` —— 因为这些状态在真实面板里无法通过 UI 触发（宿主不允许注入 `selection-action`，浮窗也不是截图目标）。注意：注入 `state.support.*` 必须在 `probeCapabilities()` 之后，否则会被覆盖。
 
