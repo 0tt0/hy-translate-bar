@@ -97,7 +97,7 @@ docs/ui-states/       自检产物目录：图不入库（.gitignore 忽略）�
 ```sh
 pnpm install
 pnpm build      # src/ → hy-translate.bar
-pnpm test       # node --test tests/*.test.js（76 个用例）
+pnpm test       # node --test tests/*.test.js（78 个用例）
 pnpm check      # build --check（XML / CDATA / apis 审计 / 构建新鲜度）+ test
 ```
 
