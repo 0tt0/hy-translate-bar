@@ -12,12 +12,12 @@ Hy Translate (黑燕翻译) is a menu bar dashboard for [Metrix.Bar](https://met
 
 Needs **Metrix.Bar 0.4.1 or newer**. Open one of these, then open the downloaded file — Metrix.Bar imports `.bar` dashboards directly.
 
-- [`hy-translate.bar`](https://cdn.jsdelivr.net/gh/0tt0/hy-translate-bar@v0.1.0/hy-translate.bar)
+- [`hy-translate.bar`](https://cdn.jsdelivr.net/gh/0tt0/hy-translate-bar@v0.1.1/hy-translate.bar)
 
 Or paste this into your browser's address bar to import straight from the CDN:
 
 ```text
-metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=ef267f1e9d17372675c137ddd8c6f060d89c126ace0ceb7850eb16e5ee788971
+metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.1%2Fhy-translate.bar&sha256=05200d558cdaadba1a0efe61613a450ca7351d2aad3f153b9f283a959c7b3781
 ```
 
 GitHub strips custom schemes from rendered Markdown, so that link is copyable text rather than a clickable anchor. You can also drag `hy-translate.bar` from this repository onto Metrix.Bar.

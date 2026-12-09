@@ -12,12 +12,12 @@
 
 需要 **Metrix.Bar 0.4.1 或更新版本**。打开下面的链接，再打开下载到的文件即可——Metrix.Bar 能直接导入 `.bar` 看板。
 
-- [`hy-translate.bar`](https://cdn.jsdelivr.net/gh/0tt0/hy-translate-bar@v0.1.0/hy-translate.bar)
+- [`hy-translate.bar`](https://cdn.jsdelivr.net/gh/0tt0/hy-translate-bar@v0.1.1/hy-translate.bar)
 
 或者把下面这串粘到浏览器地址栏，直接从 CDN 导入：
 
 ```text
-metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.0%2Fhy-translate.bar&sha256=ef267f1e9d17372675c137ddd8c6f060d89c126ace0ceb7850eb16e5ee788971
+metrixbar://install?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2F0tt0%2Fhy-translate-bar%40v0.1.1%2Fhy-translate.bar&sha256=05200d558cdaadba1a0efe61613a450ca7351d2aad3f153b9f283a959c7b3781
 ```
 
 GitHub 会过滤掉 Markdown 里的自定义 scheme，所以这行是待复制的文本而不是可点的链接。也可以把仓库里的 `hy-translate.bar` 直接拖到 Metrix.Bar 上。
