@@ -80,8 +80,12 @@ export function resultBody(prefix) {
   });
 }
 
-/** 原文块：单行摘要，可展开全文；actions 是右侧的操作按钮。 */
-export function sourceBlock(prefix, actions = []) {
+/**
+ * 原文块：单行摘要，可展开全文；actions 是右侧的操作按钮。
+ * padX：按钮与展开正文的左右内边距。浮窗没有右侧操作按钮，按钮会占满整行，
+ * 用外层 px-2 + padX 8 让悬停高亮四周都有呼吸空间，文本仍停在 16px 内容线上。
+ */
+export function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
   if (!state.source) {
     return actions.length
       ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actions)
@@ -100,8 +104,9 @@ export function sourceBlock(prefix, actions = []) {
           key: `${prefix}-source-toggle`,
           label: expanded ? tr("Hide source") : tr("Show source"),
           tooltip: state.source.trim().slice(0, 1000) || tr("Source"),
-          // 水平不留内边距：标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）。
-          padding: [4, 0],
+          // 水平内边距由 padX 决定：默认 0，标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）；
+          // 浮窗内用 8，配合外层 px-2 保住 16px 内容线的同时给高亮留出间距。
+          padding: [4, padX],
           radius: 6,
           cursor: "pointer",
           // 显式收缩：长原文时右侧图标按钮不能被挤出卡片。
@@ -129,12 +134,13 @@ export function sourceBlock(prefix, actions = []) {
           state.truncated ? h("Badge", { text: tr("Truncated") }) : null,
         ),
       ),
-      h("Row", { tw: "items-center gap-1 shrink-0" }, actions),
+      // 没有操作按钮时不渲染空行：否则外层 gap 会在右侧多占 8px，高亮块左右不对称。
+      actions.length ? h("Row", { tw: "items-center gap-1 shrink-0" }, actions) : null,
     ),
     expanded
       ? h(
           "Scroll",
-          { maxHeight: 96, fillWidth: true },
+          { maxHeight: 96, fillWidth: true, paddingX: padX },
           h("Text", { text: state.source, tw: "text-[12px] text-textMuted leading-snug", wrap: true }),
         )
       : null,

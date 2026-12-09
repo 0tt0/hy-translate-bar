@@ -23,7 +23,7 @@ import {
 export function renderPopover() {
   const meta = metaText();
   const isBusy = busy();
-  const source = sourceBlock("pop");
+  const source = sourceBlock("pop", [], { padX: 8 });
   const pinHint = $metrix.platform === "darwin" ? "⌘⇧P" : "Ctrl+Shift+P";
 
   return h(
@@ -66,8 +66,8 @@ export function renderPopover() {
       ),
     ),
     h("Divider"),
-    // 原文块与头部、结果区、页脚一样内缩 16px；没有原文时不占位。
-    source ? h("Column", { tw: "w-full px-4 py-2" }, source) : null,
+    // 原文块：外层 px-2 + 按钮 padX 8 = 文本内缩 16px；悬停高亮块对称地向外多占 8px。
+    source ? h("Column", { tw: "w-full px-2 py-2" }, source) : null,
     h(
       "Scroll",
       { key: "pop-scroll", grow: 1, minHeight: 0, fillWidth: true, paddingX: 16, paddingY: 10 },

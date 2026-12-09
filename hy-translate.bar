@@ -1725,7 +1725,7 @@ function resultBody(prefix) {
     onLink: openURL
   });
 }
-function sourceBlock(prefix, actions = []) {
+function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
   if (!state.source) {
     return actions.length ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actions) : null;
   }
@@ -1742,8 +1742,9 @@ function sourceBlock(prefix, actions = []) {
           key: `${prefix}-source-toggle`,
           label: expanded ? tr("Hide source") : tr("Show source"),
           tooltip: state.source.trim().slice(0, 1e3) || tr("Source"),
-          // 水平不留内边距：标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）。
-          padding: [4, 0],
+          // 水平内边距由 padX 决定：默认 0，标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）；
+          // 浮窗内用 8，配合外层 px-2 保住 16px 内容线的同时给高亮留出间距。
+          padding: [4, padX],
           radius: 6,
           cursor: "pointer",
           // 显式收缩：长原文时右侧图标按钮不能被挤出卡片。
@@ -1771,11 +1772,12 @@ function sourceBlock(prefix, actions = []) {
           state.truncated ? h("Badge", { text: tr("Truncated") }) : null
         )
       ),
-      h("Row", { tw: "items-center gap-1 shrink-0" }, actions)
+      // 没有操作按钮时不渲染空行：否则外层 gap 会在右侧多占 8px，高亮块左右不对称。
+      actions.length ? h("Row", { tw: "items-center gap-1 shrink-0" }, actions) : null
     ),
     expanded ? h(
       "Scroll",
-      { maxHeight: 96, fillWidth: true },
+      { maxHeight: 96, fillWidth: true, paddingX: padX },
       h("Text", { text: state.source, tw: "text-[12px] text-textMuted leading-snug", wrap: true })
     ) : null
   );
@@ -2074,7 +2076,7 @@ async function togglePin() {
 function renderPopover() {
   const meta = metaText();
   const isBusy = busy();
-  const source = sourceBlock("pop");
+  const source = sourceBlock("pop", [], { padX: 8 });
   const pinHint = $metrix.platform === "darwin" ? "\u2318\u21E7P" : "Ctrl+Shift+P";
   return h(
     "Column",
@@ -2116,8 +2118,8 @@ function renderPopover() {
       )
     ),
     h("Divider"),
-    // 原文块与头部、结果区、页脚一样内缩 16px；没有原文时不占位。
-    source ? h("Column", { tw: "w-full px-4 py-2" }, source) : null,
+    // 原文块：外层 px-2 + 按钮 padX 8 = 文本内缩 16px；悬停高亮块对称地向外多占 8px。
+    source ? h("Column", { tw: "w-full px-2 py-2" }, source) : null,
     h(
       "Scroll",
       { key: "pop-scroll", grow: 1, minHeight: 0, fillWidth: true, paddingX: 16, paddingY: 10 },
