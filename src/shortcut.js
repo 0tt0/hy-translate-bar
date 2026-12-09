@@ -4,6 +4,7 @@ import { state, repaint } from "./state.js";
 import { SCENES } from "./langs.js";
 import { can, log, openPanel, openPopover, readSelection, quietAsync } from "./host.js";
 import { translate } from "./translate.js";
+import { syncPinned } from "./popover.js";
 import { fill } from "./i18n.js";
 
 let registered = "";
@@ -52,7 +53,7 @@ export async function triggerShortcut() {
 
   const opened = await openPopover(selection?.bounds);
   if (opened) {
-    state.pinned = !!opened.pinned;
+    syncPinned(opened.pinned);
     repaint();
   } else {
     await openPanel();

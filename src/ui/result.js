@@ -86,9 +86,11 @@ export function resultBody(prefix) {
  * 用外层 px-2 + padX 8 让悬停高亮四周都有呼吸空间，文本仍停在 16px 内容线上。
  */
 export function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
+  // 按过滤后的可见动作判断，传 [cond ? button : null] 时不会留下空 Row。
+  const actionNodes = actions.filter(Boolean);
   if (!state.source) {
-    return actions.length
-      ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actions)
+    return actionNodes.length
+      ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actionNodes)
       : null;
   }
   const expanded = state.showSource;
@@ -104,8 +106,8 @@ export function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
           key: `${prefix}-source-toggle`,
           label: expanded ? tr("Hide source") : tr("Show source"),
           tooltip: state.source.trim().slice(0, 1000) || tr("Source"),
-          // 水平内边距由 padX 决定：默认 0，标签与下方正文左对齐（外层已有 px-4 / 卡片 p-3）；
-          // 浮窗内用 8，配合外层 px-2 保住 16px 内容线的同时给高亮留出间距。
+          // 水平内边距由 padX 决定：默认 0，面板卡片（p-3）里标签与正文左对齐；
+          // 浮窗用外层 px-2 + padX 8 折算回同一条 16px 内容线，并给悬停高亮留出间距。
           padding: [4, padX],
           radius: 6,
           cursor: "pointer",
@@ -115,7 +117,8 @@ export function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
           tw: "min-w-0",
           hover: { background: "surfaceHover" },
           onClick: () => {
-            state.showSource = !expanded;
+            // 读点击时的当前值：宿主会把连点放进同一批回调，闭包里的 expanded 可能是旧快照。
+            state.showSource = !state.showSource;
             repaint();
           },
         },
@@ -134,8 +137,8 @@ export function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
           state.truncated ? h("Badge", { text: tr("Truncated") }) : null,
         ),
       ),
-      // 没有操作按钮时不渲染空行：否则外层 gap 会在右侧多占 8px，高亮块左右不对称。
-      actions.length ? h("Row", { tw: "items-center gap-1 shrink-0" }, actions) : null,
+      // 没有可见操作按钮时不渲染空行：否则外层 gap 会在右侧多占 8px，高亮块左右不对称。
+      actionNodes.length ? h("Row", { tw: "items-center gap-1 shrink-0" }, actionNodes) : null,
     ),
     expanded
       ? h(

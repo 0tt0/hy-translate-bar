@@ -4,6 +4,7 @@ import { state, applyInputs, repaint, resetUi } from "./state.js";
 import { loadHistory } from "./history.js";
 import { probeCapabilities } from "./capabilities.js";
 import { translate, stop } from "./translate.js";
+import { syncPinned } from "./popover.js";
 import { syncShortcut, releaseShortcut, triggerShortcut } from "./shortcut.js";
 import { stopSpeaking } from "./speech.js";
 import { SCENES } from "./langs.js";
@@ -33,7 +34,7 @@ const handlers = {
 
   selectionPopover: (payload) => {
     if (payload?.open !== false) return;
-    state.pinned = false;
+    syncPinned(false);
     state.showSource = false;
     repaint();
   },
