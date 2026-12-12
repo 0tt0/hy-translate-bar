@@ -31,7 +31,7 @@ There is nothing to sign in to and nothing to configure. On first use the dashbo
 - Set an optional global shortcut: it translates the current selection and opens the popover, or opens the panel when nothing is selected.
 
 **A panel for typing, pasting and dropping**
-- `Cmd/Ctrl+Enter` to translate, streaming output, plus the detected language, character count and elapsed time.
+- Press `Cmd/Ctrl+Enter` to translate. The result streams below the original text. Hover over the language pair to see the elapsed time.
 - Drop an image on the panel (or the menu bar icon), paste one, or crop a screen region — the text is recognized and translated.
 
 **Word lookups** — pronunciation (click the speaker to hear it), part of speech, senses, a context match and bilingual examples, filled in as the answer streams.

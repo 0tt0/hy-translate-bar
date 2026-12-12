@@ -7,10 +7,10 @@ import { togglePin, closePopover } from "../popover.js";
 import { POPOVER } from "../constants.js";
 import { tr } from "../i18n.js";
 import { ICON } from "../icons.js";
-import { h, iconButton, toast, brandIcon, SURFACE } from "./node.js";
+import { h, iconButton, toast, brandIcon, rule, SURFACE } from "./node.js";
 import { langSelect, styleSelect } from "./selects.js";
 import {
-  metaText,
+  resultMeta,
   resultBody,
   sourceBlock,
   errorView,
@@ -21,7 +21,6 @@ import {
 } from "./result.js";
 
 export function renderPopover() {
-  const meta = metaText();
   const isBusy = busy();
   const pinHint = $metrix.platform === "darwin" ? "⌘⇧P" : "Ctrl+Shift+P";
 
@@ -44,7 +43,7 @@ export function renderPopover() {
     // 可拖动头部
     h(
       "Row",
-      { dragWindow: true, tw: "w-full items-center justify-between px-4 py-3 gap-2" },
+      { dragWindow: true, tw: "w-full items-center justify-between px-5 pt-4 pb-3 gap-2" },
       h(
         "Row",
         { tw: "items-center gap-1.5 min-w-0" },
@@ -65,7 +64,7 @@ export function renderPopover() {
         iconButton("pop-close", ICON.close, tr("Close"), () => void closePopover()),
       ),
     ),
-    h("Divider"),
+    rule(),
     h(
       "Scroll",
       {
@@ -73,28 +72,21 @@ export function renderPopover() {
         grow: 1,
         minHeight: 0,
         fillWidth: true,
-        paddingX: 16,
+        paddingX: 20,
         paddingY: 12,
-        background: "surface",
       },
       h(
         "Column",
         { tw: "w-full gap-3" },
         sourceBlock("pop"),
-        state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true),
+        state.status === "error" ? errorView() : resultBody("pop") || emptyView(true),
       ),
     ),
-    h("Divider"),
     // 底部状态与操作
     h(
       "Row",
-      { tw: "w-full items-center justify-between px-4 py-2.5 gap-2" },
-      h("Text", {
-        text: meta,
-        tooltip: meta,
-        tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
-        maxLines: 1,
-      }),
+      { tw: "w-full items-center justify-between px-5 py-2.5 gap-2 bg-[#a1844c]/[7%] rounded-b-[9px]" },
+      resultMeta(),
       h(
         "Row",
         { tw: "items-center gap-1 shrink-0" },

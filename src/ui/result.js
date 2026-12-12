@@ -8,23 +8,30 @@ import { copyOutput } from "../clipboard.js";
 import { openURL, openScreenRecording } from "../host.js";
 import { ZH, tr, fill } from "../i18n.js";
 import { ICON } from "../icons.js";
-import { h, iconButton, placeholder } from "./node.js";
+import { h, iconButton, errorMessage } from "./node.js";
 import { hasWordDetails, wordCard } from "./word-card.js";
 
 /** 底部 / 输入区下方的元信息：翻译方向、分段进度、耗时。 */
-export function metaText() {
+export function resultMeta(fallback = "") {
   const parts = [];
   const code = state.detected?.code;
   const detected = code ? langLabel(code, ZH) || state.detected.label || code : "";
   const destination = langLabel(state.resultTarget, ZH);
   if (detected && destination) parts.push(`${detected}  →  ${destination}`);
   else if (detected) parts.push(fill("Detected {lang}", { lang: detected }));
+  else if (destination) parts.push(fill("Translate to {lang}", { lang: destination }));
   if (state.status === "streaming" && state.parts.total > 1) {
     parts.push(fill("Segment {n}/{m}", { n: state.parts.index, m: state.parts.total }));
   }
-  if (state.status === "done" && state.elapsedMs) parts.push(duration(state.elapsedMs));
   if (state.status === "stopped") parts.push(tr("Stopped"));
-  return parts.join(" · ");
+  const text = parts.join(" · ") || fallback;
+  const elapsed = state.status === "done" && state.elapsedMs ? duration(state.elapsedMs) : "";
+  return h("Text", {
+    text,
+    tooltip: [text, elapsed].filter(Boolean).join(" · "),
+    tw: "text-[12px] font-medium text-textMuted truncate min-w-0 flex-1 tabular-nums",
+    maxLines: 1,
+  });
 }
 
 export const retryButton = (key, disabled) =>
@@ -72,7 +79,7 @@ export function resultBody(prefix) {
   return h("MarkdownStream", {
     key: `${prefix}-md-${state.renderKey}`,
     content: state.output,
-    tw: "text-[16px] leading-relaxed",
+    tw: "text-[17px] leading-relaxed font-serif",
     wrapCode: true,
     shareSelection: true,
     reveal:
@@ -99,21 +106,23 @@ export function sourceBlock(prefix) {
         key: `${prefix}-source-toggle`,
         label: expanded ? tr("Hide source") : tr("Show source"),
         tooltip: state.source.trim().slice(0, 1000),
-        tw: "w-full items-center gap-2 py-1 rounded-md hover:bg-surfaceHover",
+        tw: "w-full items-start gap-2 py-1 pl-3 border-l-2 border-text/35 hover:bg-surfaceHover",
         onClick: () => {
           state.showSource = !state.showSource;
           repaint();
         },
       },
-      h("Text", {
-        text: expanded ? tr("Hide source") : tr("Source"),
-        tw: "text-[11px] font-semibold text-textMuted shrink-0",
-      }),
+      expanded || prefix === "panel"
+        ? h("Text", {
+            text: expanded ? tr("Hide source") : tr("Source"),
+            tw: "text-[12px] leading-[21px] font-medium text-textMuted shrink-0",
+          })
+        : null,
       h("Text", {
         text: expanded ? state.sourceApp || "" : clip(state.source, 180),
-        tw: "text-[13px] text-textMuted flex-1 min-w-0 leading-snug",
+        tw: "text-[15px] font-serif text-textMuted flex-1 min-w-0 leading-normal",
         wrap: true,
-        maxLines: prefix === "pop" ? 2 : 1,
+        maxLines: prefix === "pop" ? 3 : 1,
       }),
       state.truncated ? h("Badge", { text: tr("Truncated") }) : null,
     ),
@@ -121,14 +130,14 @@ export function sourceBlock(prefix) {
       ? h(
           "Scroll",
           { maxHeight: 96, fillWidth: true },
-          h("Text", { text: state.source, tw: "text-[13px] text-textMuted leading-snug", wrap: true }),
+          h("Text", { text: state.source, tw: "text-[15px] font-serif text-textMuted leading-normal", wrap: true }),
         )
       : null,
   );
 }
 
 /** 失败态：标题与详情都来自 state.error（errors.js 是唯一文案来源）。 */
-export function errorView(compact = false) {
+export function errorView() {
   const error = state.error;
   if (!error) return null;
 
@@ -146,24 +155,26 @@ export function errorView(compact = false) {
     action = h("Button", { key: "error-dismiss", text: tr("Dismiss"), onClick: clearFailure });
   }
 
-  return placeholder(ICON.warning, error.title, error.detail, {
-    danger: true,
-    tooltip: error.detail,
-    action,
-    compact,
-  });
+  return errorMessage(error.title, error.detail, action);
 }
 
 export function emptyView(compact = false) {
   const draft = state.draft.trim();
   if (!compact && draft) {
     const lang = langLabel(resolveTarget(draft), ZH);
-    return placeholder(ICON.translate, fill("Translate to {lang}", { lang }), "");
+    return h("Text", {
+      text: fill("Translate to {lang}", { lang }),
+      tw: "text-[13px] text-textMuted py-2",
+    });
   }
-  return placeholder(
-    ICON.translate,
-    tr("Nothing to translate yet"),
-    tr("Type, paste, select text anywhere, or drop an image."),
-    { compact },
+  return h(
+    "Column",
+    { tw: "w-full gap-2 py-2" },
+    h("Text", { text: tr("Translation"), tw: "text-[12px] font-medium text-textMuted" }),
+    h("Text", {
+      text: tr("Select text in any app to translate it, or drop an image here."),
+      tw: "text-[16px] font-serif text-textMuted leading-relaxed",
+      wrap: true,
+    }),
   );
 }

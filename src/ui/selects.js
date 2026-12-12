@@ -12,14 +12,14 @@ const options = (list) =>
     label: item.value === "default" ? tr("Default style") : ZH ? item.zh : item.en,
   }));
 
-const trigger = "min-w-0 border-0 bg-surface rounded-lg px-1.5 gap-1 py-1.5 text-[12px] font-medium";
+const trigger = "min-w-0 border-0 bg-transparent text-textMuted rounded px-1.5 gap-1 py-1.5 text-[12px] font-medium";
 
 export const langSelect = (key) =>
   h("Select", {
     key,
     items: [{ value: "auto", label: tr("Auto target") }, ...options(LANGS)],
     value: target(),
-    width: 148,
+    width: ZH ? 112 : 148,
     tw: trigger,
     onChange: setTarget,
   });
@@ -29,7 +29,7 @@ export const styleSelect = (key) =>
     key,
     items: options(STYLES),
     value: style(),
-    width: 128,
+    width: ZH ? 86 : 128,
     tw: trigger,
     onChange: setStyle,
   });

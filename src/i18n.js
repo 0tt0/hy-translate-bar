@@ -43,8 +43,7 @@ const STRINGS = {
     "Clear input": "清空输入",
     "Drop to OCR and translate": "松手识别文字并翻译",
 
-    "Nothing to translate yet": "还没有可翻译的内容",
-    "Type, paste, select text anywhere, or drop an image.": "输入、粘贴、在任意位置划词，或拖入图片。",
+    "Select text in any app to translate it, or drop an image here.": "也可以在其他应用中划词，或直接拖入图片。",
 
     "Translation failed": "翻译失败",
     "Request failed. Please retry.": "请求失败，请重试。",

@@ -1,7 +1,7 @@
 <bar protocol-version="0"
      id="hy-translate"
      title="Hy Translate"
-     version="0.3.0"
+     version="0.3.1"
      min-app-version="0.4.1"
      license="Apache-2.0"
      category="productivity"
@@ -122,7 +122,7 @@ var HISTORY_FIELD_MAX = 2e3;
 var HISTORY_SENSES_MAX = 3;
 var FLUSH_MS = 50;
 var COPY_FLASH_MS = 1500;
-var ACTION_WIDTH = 136;
+var ACTION_WIDTH = 118;
 var PANEL = { width: 440, height: 410, maxWidth: 560 };
 var POPOVER = { width: 440, height: 340 };
 var TTS_ORIGIN = "https://dict.youdao.com";
@@ -547,8 +547,7 @@ var STRINGS = {
     "Paste image": "\u7C98\u8D34\u56FE\u7247",
     "Clear input": "\u6E05\u7A7A\u8F93\u5165",
     "Drop to OCR and translate": "\u677E\u624B\u8BC6\u522B\u6587\u5B57\u5E76\u7FFB\u8BD1",
-    "Nothing to translate yet": "\u8FD8\u6CA1\u6709\u53EF\u7FFB\u8BD1\u7684\u5185\u5BB9",
-    "Type, paste, select text anywhere, or drop an image.": "\u8F93\u5165\u3001\u7C98\u8D34\u3001\u5728\u4EFB\u610F\u4F4D\u7F6E\u5212\u8BCD\uFF0C\u6216\u62D6\u5165\u56FE\u7247\u3002",
+    "Select text in any app to translate it, or drop an image here.": "\u4E5F\u53EF\u4EE5\u5728\u5176\u4ED6\u5E94\u7528\u4E2D\u5212\u8BCD\uFF0C\u6216\u76F4\u63A5\u62D6\u5165\u56FE\u7247\u3002",
     "Translation failed": "\u7FFB\u8BD1\u5931\u8D25",
     "Request failed. Please retry.": "\u8BF7\u6C42\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
     "Anonymous sign-in failed.": "\u533F\u540D\u767B\u5F55\u5931\u8D25\u3002",
@@ -1043,7 +1042,10 @@ function reason(err) {
   const status = Number(err?.status || 0);
   const raw = (typeof err === "string" ? err : String(err?.message ?? "")).trim();
   const text = raw.length > 200 ? `${raw.slice(0, 200)}\u2026` : raw;
-  if (status) return `HTTP ${status}${text ? `: ${text}` : ""}`;
+  if (status) {
+    const label = `HTTP ${status}`;
+    return text && text !== label ? `${label}: ${text}` : label;
+  }
   return text || tr("Request failed. Please retry.");
 }
 function toFailure(err) {
@@ -1516,7 +1518,7 @@ var TRAY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill
 var GLYPH_ICON = `data:image/svg+xml,${encodeURIComponent(TRAY_SVG)}`;
 
 // src/ui/node.js
-var SURFACE = "bg-background border border-border rounded-[14px]";
+var SURFACE = "bg-background border border-text/15 rounded-[10px]";
 var h = (type, props, ...children) => ({
   type,
   props: props || {},
@@ -1530,11 +1532,8 @@ var icon = (name, size = 16, color = "textMuted") => h("Icon", {
   ...color ? { textColor: color } : {},
   shrink: 0
 });
-var brandIcon = () => h(
-  "Box",
-  { tw: "size-7 rounded-lg bg-[#DB3945] items-center justify-center shrink-0" },
-  icon(ICON.translate, 18, "white")
-);
+var brandIcon = () => icon(ICON.translate, 18, "text");
+var rule = () => h("Box", { tw: "h-px mx-5 bg-text/10 shrink-0" });
 function iconButton(key, name, label, onClick, { active = false, disabled = false, color = "", shortcut = "" } = {}) {
   const baseColor = color || (active ? "text" : "textMuted");
   const hoverColor = color || "text";
@@ -1546,7 +1545,7 @@ function iconButton(key, name, label, onClick, { active = false, disabled = fals
       tooltip: shortcut ? `${label} (${shortcut})` : label,
       width: 28,
       height: 28,
-      radius: 8,
+      radius: 5,
       alignItems: "center",
       justify: "center",
       shrink: 0,
@@ -1578,24 +1577,12 @@ function toast2() {
     }
   });
 }
-function placeholder(name, title, detail, { danger = false, tooltip = "", action = null, compact = false } = {}) {
-  const tip = tooltip ? { tooltip } : {};
+function errorMessage(title, detail, action) {
+  const tip = detail ? { tooltip: detail } : {};
   return h(
     "Column",
-    { tw: `w-full items-center justify-center ${compact ? "py-5 px-3" : "py-8 px-4"} gap-2` },
-    danger ? icon(name, 24, "danger") : h(
-      "Box",
-      {
-        width: 48,
-        height: 48,
-        radius: 24,
-        background: "surfaceHover",
-        alignItems: "center",
-        justify: "center",
-        shrink: 0
-      },
-      icon(name, 24, "textMuted")
-    ),
+    { tw: "w-full items-center justify-center py-5 px-3 gap-2" },
+    icon(ICON.warning, 24, "danger"),
     h("Text", {
       text: title,
       tw: "text-[14px] font-semibold text-text text-center",
@@ -1618,12 +1605,12 @@ var options = (list) => list.map((item) => ({
   value: item.value ?? item.code,
   label: item.value === "default" ? tr("Default style") : ZH ? item.zh : item.en
 }));
-var trigger = "min-w-0 border-0 bg-surface rounded-lg px-1.5 gap-1 py-1.5 text-[12px] font-medium";
+var trigger = "min-w-0 border-0 bg-transparent text-textMuted rounded px-1.5 gap-1 py-1.5 text-[12px] font-medium";
 var langSelect = (key) => h("Select", {
   key,
   items: [{ value: "auto", label: tr("Auto target") }, ...options(LANGS)],
   value: target(),
-  width: 148,
+  width: ZH ? 112 : 148,
   tw: trigger,
   onChange: setTarget
 });
@@ -1631,7 +1618,7 @@ var styleSelect = (key) => h("Select", {
   key,
   items: options(STYLES),
   value: style(),
-  width: 128,
+  width: ZH ? 86 : 128,
   tw: trigger,
   onChange: setStyle
 });
@@ -1658,7 +1645,7 @@ function wordCard(word, langCode, showTitle) {
     h(
       "Row",
       { tw: "w-full items-center gap-2 flex-wrap" },
-      showTitle ? h("Text", { text: state.source, tw: "text-[20px] font-semibold text-text", wrap: true }) : null,
+      showTitle ? h("Text", { text: state.source, tw: "text-[24px] font-serif font-semibold text-text", wrap: true }) : null,
       word.pronunciation ? h("Text", {
         text: word.pronunciation,
         tooltip: tr("Pronunciation"),
@@ -1677,16 +1664,24 @@ function wordCard(word, langCode, showTitle) {
           sense.pos ? h("Text", { text: sense.pos, tw: "text-[13px] italic font-medium text-textMuted shrink-0" }) : null,
           h("Text", {
             text: sense.definition,
-            tw: "text-[14px] text-text leading-snug flex-1 min-w-0",
+            tw: "text-[15px] text-text leading-normal flex-1 min-w-0",
             wrap: true
           }),
           sense.contextMatch ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-textMuted shrink-0" }) : null
         ),
         sense.exampleSource || sense.exampleTarget ? h(
           "Column",
-          { tw: "w-full gap-1 pl-3 border-l-2 border-[#DB3945]/60" },
-          sense.exampleSource ? h("Text", { text: sense.exampleSource, tw: "text-[13px] text-text leading-snug", wrap: true }) : null,
-          sense.exampleTarget ? h("Text", { text: sense.exampleTarget, tw: "text-[13px] text-textMuted leading-snug", wrap: true }) : null
+          { tw: "w-full gap-1 pl-3 border-l-2 border-text/35" },
+          sense.exampleSource ? h("Text", {
+            text: sense.exampleSource,
+            tw: "text-[15px] font-serif text-text leading-snug",
+            wrap: true
+          }) : null,
+          sense.exampleTarget ? h("Text", {
+            text: sense.exampleTarget,
+            tw: "text-[14px] text-textMuted leading-snug",
+            wrap: true
+          }) : null
         ) : null
       )
     )
@@ -1694,19 +1689,26 @@ function wordCard(word, langCode, showTitle) {
 }
 
 // src/ui/result.js
-function metaText() {
+function resultMeta(fallback = "") {
   const parts = [];
   const code = state.detected?.code;
   const detected = code ? langLabel(code, ZH) || state.detected.label || code : "";
   const destination = langLabel(state.resultTarget, ZH);
   if (detected && destination) parts.push(`${detected}  \u2192  ${destination}`);
   else if (detected) parts.push(fill("Detected {lang}", { lang: detected }));
+  else if (destination) parts.push(fill("Translate to {lang}", { lang: destination }));
   if (state.status === "streaming" && state.parts.total > 1) {
     parts.push(fill("Segment {n}/{m}", { n: state.parts.index, m: state.parts.total }));
   }
-  if (state.status === "done" && state.elapsedMs) parts.push(duration(state.elapsedMs));
   if (state.status === "stopped") parts.push(tr("Stopped"));
-  return parts.join(" \xB7 ");
+  const text = parts.join(" \xB7 ") || fallback;
+  const elapsed = state.status === "done" && state.elapsedMs ? duration(state.elapsedMs) : "";
+  return h("Text", {
+    text,
+    tooltip: [text, elapsed].filter(Boolean).join(" \xB7 "),
+    tw: "text-[12px] font-medium text-textMuted truncate min-w-0 flex-1 tabular-nums",
+    maxLines: 1
+  });
 }
 var retryButton = (key, disabled) => iconButton(key, ICON.retry, tr("Retry"), retry, { disabled });
 var stopButton = (key) => iconButton(key, ICON.stop, tr("Stop"), stop, { color: "danger" });
@@ -1742,7 +1744,7 @@ function resultBody(prefix) {
   return h("MarkdownStream", {
     key: `${prefix}-md-${state.renderKey}`,
     content: state.output,
-    tw: "text-[16px] leading-relaxed",
+    tw: "text-[17px] leading-relaxed font-serif",
     wrapCode: true,
     shareSelection: true,
     reveal: state.status === "streaming" ? { unit: "word", catchUp: 120, fade: 140 } : { unit: "atOnce" },
@@ -1764,32 +1766,32 @@ function sourceBlock(prefix) {
         key: `${prefix}-source-toggle`,
         label: expanded ? tr("Hide source") : tr("Show source"),
         tooltip: state.source.trim().slice(0, 1e3),
-        tw: "w-full items-center gap-2 py-1 rounded-md hover:bg-surfaceHover",
+        tw: "w-full items-start gap-2 py-1 pl-3 border-l-2 border-text/35 hover:bg-surfaceHover",
         onClick: () => {
           state.showSource = !state.showSource;
           repaint();
         }
       },
-      h("Text", {
+      expanded || prefix === "panel" ? h("Text", {
         text: expanded ? tr("Hide source") : tr("Source"),
-        tw: "text-[11px] font-semibold text-textMuted shrink-0"
-      }),
+        tw: "text-[12px] leading-[21px] font-medium text-textMuted shrink-0"
+      }) : null,
       h("Text", {
         text: expanded ? state.sourceApp || "" : clip(state.source, 180),
-        tw: "text-[13px] text-textMuted flex-1 min-w-0 leading-snug",
+        tw: "text-[15px] font-serif text-textMuted flex-1 min-w-0 leading-normal",
         wrap: true,
-        maxLines: prefix === "pop" ? 2 : 1
+        maxLines: prefix === "pop" ? 3 : 1
       }),
       state.truncated ? h("Badge", { text: tr("Truncated") }) : null
     ),
     expanded ? h(
       "Scroll",
       { maxHeight: 96, fillWidth: true },
-      h("Text", { text: state.source, tw: "text-[13px] text-textMuted leading-snug", wrap: true })
+      h("Text", { text: state.source, tw: "text-[15px] font-serif text-textMuted leading-normal", wrap: true })
     ) : null
   );
 }
-function errorView(compact = false) {
+function errorView() {
   const error = state.error;
   if (!error) return null;
   let action = null;
@@ -1804,24 +1806,26 @@ function errorView(compact = false) {
   } else {
     action = h("Button", { key: "error-dismiss", text: tr("Dismiss"), onClick: clearFailure });
   }
-  return placeholder(ICON.warning, error.title, error.detail, {
-    danger: true,
-    tooltip: error.detail,
-    action,
-    compact
-  });
+  return errorMessage(error.title, error.detail, action);
 }
 function emptyView(compact = false) {
   const draft = state.draft.trim();
   if (!compact && draft) {
     const lang = langLabel(resolveTarget(draft), ZH);
-    return placeholder(ICON.translate, fill("Translate to {lang}", { lang }), "");
+    return h("Text", {
+      text: fill("Translate to {lang}", { lang }),
+      tw: "text-[13px] text-textMuted py-2"
+    });
   }
-  return placeholder(
-    ICON.translate,
-    tr("Nothing to translate yet"),
-    tr("Type, paste, select text anywhere, or drop an image."),
-    { compact }
+  return h(
+    "Column",
+    { tw: "w-full gap-2 py-2" },
+    h("Text", { text: tr("Translation"), tw: "text-[12px] font-medium text-textMuted" }),
+    h("Text", {
+      text: tr("Select text in any app to translate it, or drop an image here."),
+      tw: "text-[16px] font-serif text-textMuted leading-relaxed",
+      wrap: true
+    })
   );
 }
 
@@ -1829,21 +1833,21 @@ function emptyView(compact = false) {
 function header() {
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 py-3 gap-2 flex-wrap" },
+    { tw: "w-full items-center justify-between px-5 pt-4 pb-2 gap-1 flex-wrap" },
     h(
       "Row",
-      { tw: "items-center gap-1.5 shrink-0" },
+      { tw: "items-center gap-1 shrink-0" },
       brandIcon(),
       h("Text", {
         text: tr("Hy Translate"),
         tooltip: tr("Hy Translate"),
-        tw: "text-[13px] font-semibold text-text",
+        tw: "text-[14px] font-semibold text-text",
         maxLines: 1
       })
     ),
     h(
       "Row",
-      { tw: "items-center gap-1.5 shrink-0" },
+      { tw: "items-center gap-1 shrink-0" },
       styleSelect("panel-style"),
       langSelect("panel-lang")
     )
@@ -1863,10 +1867,10 @@ function inputArea() {
   const count = state.draft.trim().length;
   return h(
     "Column",
-    { tw: "w-full px-4 pt-3 pb-2 gap-2 relative" },
+    { tw: "w-full px-5 pt-2 pb-2 gap-2 relative" },
     state.dropHover ? dropOverlay() : null,
     h("TextAreaBase", {
-      tw: "text-[15px] leading-normal text-text",
+      tw: "font-serif text-[17px] leading-[24px] text-text",
       key: "panel-input",
       value: state.draft,
       placeholder: tr("Type or paste text to translate\u2026"),
@@ -1923,14 +1927,14 @@ function footer() {
   const historyLabel = state.showHistory ? tr("Back") : tr("Recent");
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 py-3 gap-2" },
+    { tw: "w-full items-center justify-between px-5 py-2.5 gap-2 bg-[#a1844c]/[7%] rounded-b-[9px]" },
     h(
       "ButtonBase",
       {
         key: "panel-history",
         label: historyLabel,
         disabled: !state.history.length || isBusy,
-        tw: "items-center gap-2 rounded-lg py-1.5 px-2 hover:bg-surfaceHover disabled:opacity-50",
+        tw: "items-center gap-2 rounded py-1.5 hover:bg-surfaceHover disabled:opacity-50",
         onClick: () => {
           state.showHistory = !state.showHistory;
           repaint();
@@ -1951,34 +1955,31 @@ function footer() {
         width: ACTION_WIDTH,
         disabled: !enabled,
         onClick: isBusy ? stop : submitDraft,
-        tw: "h-8 items-center justify-center gap-3 rounded-lg bg-[#CE3042] hover:bg-[#B82739] pressed:bg-[#A51E31] disabled:bg-surfaceHover shrink-0"
+        tw: "h-8 items-center justify-center gap-3 rounded-md bg-inverse hover:bg-inverse/85 pressed:bg-inverse/75 disabled:bg-text/5 shrink-0"
       },
-      h("Text", { text: label, tw: `text-[13px] font-semibold ${enabled ? "text-white" : "text-textMuted"}` }),
-      isBusy ? icon(ICON.stop, 16, "white") : h("Text", {
+      h("Text", {
+        text: label,
+        tw: `text-[13px] font-semibold ${enabled ? "text-inverseText" : "text-textMuted"}`
+      }),
+      isBusy ? icon(ICON.stop, 16, "inverseText") : h("Text", {
         text: $metrix.platform === "darwin" ? "\u2318 \u21B5" : "Ctrl \u21B5",
-        tw: `rounded px-1.5 py-0.5 text-[11px] font-medium ${enabled ? "text-white bg-white/20" : "text-textMuted bg-surface"}`
+        tw: `text-[11px] font-medium ${enabled ? "text-inverseText/75" : "text-textMuted"}`
       })
     )
   );
 }
 function resultSection() {
   if (state.status === "error") {
-    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView(true));
+    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView());
   }
   if (state.status === "idle" && !state.output) return emptyView(false);
-  const meta = metaText();
   return h(
     "Column",
     { tw: "w-full gap-2" },
     h(
       "Row",
       { tw: "w-full items-center justify-between gap-2" },
-      h("Text", {
-        text: meta || tr("Translation"),
-        tooltip: meta,
-        tw: "text-[12px] font-medium text-textMuted truncate min-w-0 flex-1",
-        maxLines: 1
-      }),
+      resultMeta(tr("Translation")),
       retryButton("panel-retry", busy()),
       copyButton("panel-copy")
     ),
@@ -1994,8 +1995,8 @@ function historyRow(entry, index) {
       key: `hist-${index}-${entry.at || 0}`,
       label: title,
       fillWidth: true,
-      padding: [8, 10],
-      radius: 8,
+      padding: [8, 0],
+      radius: 4,
       cursor: "pointer",
       hover: { background: "surfaceHover" },
       pressed: { background: "surfacePressed" },
@@ -2011,7 +2012,7 @@ function historyRow(entry, index) {
         { tw: "w-full items-center justify-between gap-2 min-w-0" },
         h("Text", {
           text: title,
-          tw: "text-[13px] font-medium text-text truncate flex-1 min-w-0",
+          tw: "text-[14px] font-medium text-text truncate flex-1 min-w-0",
           maxLines: 1
         }),
         h("Text", {
@@ -2095,9 +2096,8 @@ function renderPanel() {
       "Column",
       { fillWidth: true, maxWidth: PANEL.maxWidth, grow: 1, minHeight: 0 },
       header(),
-      h("Divider"),
       inputArea(),
-      h("Divider"),
+      rule(),
       h(
         "Scroll",
         {
@@ -2105,12 +2105,10 @@ function renderPanel() {
           grow: 1,
           minHeight: 0,
           fillWidth: true,
-          background: "surface",
-          padding: [10, 16, 12, 16]
+          padding: [10, 20, 16, 20]
         },
         state.showHistory ? historySection() : resultSection()
       ),
-      h("Divider"),
       footer()
     ),
     h("AlertDialog", {
@@ -2138,7 +2136,6 @@ function renderPanel() {
 
 // src/ui/popover.js
 function renderPopover() {
-  const meta = metaText();
   const isBusy = busy();
   const pinHint = $metrix.platform === "darwin" ? "\u2318\u21E7P" : "Ctrl+Shift+P";
   return h(
@@ -2160,7 +2157,7 @@ function renderPopover() {
     // 可拖动头部
     h(
       "Row",
-      { dragWindow: true, tw: "w-full items-center justify-between px-4 py-3 gap-2" },
+      { dragWindow: true, tw: "w-full items-center justify-between px-5 pt-4 pb-3 gap-2" },
       h(
         "Row",
         { tw: "items-center gap-1.5 min-w-0" },
@@ -2181,7 +2178,7 @@ function renderPopover() {
         iconButton("pop-close", ICON.close, tr("Close"), () => void closePopover())
       )
     ),
-    h("Divider"),
+    rule(),
     h(
       "Scroll",
       {
@@ -2189,28 +2186,21 @@ function renderPopover() {
         grow: 1,
         minHeight: 0,
         fillWidth: true,
-        paddingX: 16,
-        paddingY: 12,
-        background: "surface"
+        paddingX: 20,
+        paddingY: 12
       },
       h(
         "Column",
         { tw: "w-full gap-3" },
         sourceBlock("pop"),
-        state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true)
+        state.status === "error" ? errorView() : resultBody("pop") || emptyView(true)
       )
     ),
-    h("Divider"),
     // 底部状态与操作
     h(
       "Row",
-      { tw: "w-full items-center justify-between px-4 py-2.5 gap-2" },
-      h("Text", {
-        text: meta,
-        tooltip: meta,
-        tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
-        maxLines: 1
-      }),
+      { tw: "w-full items-center justify-between px-5 py-2.5 gap-2 bg-[#a1844c]/[7%] rounded-b-[9px]" },
+      resultMeta(),
       h(
         "Row",
         { tw: "items-center gap-1 shrink-0" },

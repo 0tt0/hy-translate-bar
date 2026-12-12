@@ -10,10 +10,10 @@ import { clip } from "../format.js";
 import { langLabel } from "../langs.js";
 import { ZH, tr, fill } from "../i18n.js";
 import { ICON } from "../icons.js";
-import { h, icon, iconButton, toast, brandIcon, SURFACE } from "./node.js";
+import { h, icon, iconButton, toast, brandIcon, rule, SURFACE } from "./node.js";
 import { langSelect, styleSelect } from "./selects.js";
 import {
-  metaText,
+  resultMeta,
   resultBody,
   sourceBlock,
   errorView,
@@ -25,21 +25,21 @@ import {
 function header() {
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 py-3 gap-2 flex-wrap" },
+    { tw: "w-full items-center justify-between px-5 pt-4 pb-2 gap-1 flex-wrap" },
     h(
       "Row",
-      { tw: "items-center gap-1.5 shrink-0" },
+      { tw: "items-center gap-1 shrink-0" },
       brandIcon(),
       h("Text", {
         text: tr("Hy Translate"),
         tooltip: tr("Hy Translate"),
-        tw: "text-[13px] font-semibold text-text",
+        tw: "text-[14px] font-semibold text-text",
         maxLines: 1,
       }),
     ),
     h(
       "Row",
-      { tw: "items-center gap-1.5 shrink-0" },
+      { tw: "items-center gap-1 shrink-0" },
       styleSelect("panel-style"),
       langSelect("panel-lang"),
     ),
@@ -62,10 +62,10 @@ function inputArea() {
   const count = state.draft.trim().length;
   return h(
     "Column",
-    { tw: "w-full px-4 pt-3 pb-2 gap-2 relative" },
+    { tw: "w-full px-5 pt-2 pb-2 gap-2 relative" },
     state.dropHover ? dropOverlay() : null,
     h("TextAreaBase", {
-      tw: "text-[15px] leading-normal text-text",
+      tw: "font-serif text-[17px] leading-[24px] text-text",
       key: "panel-input",
       value: state.draft,
       placeholder: tr("Type or paste text to translate…"),
@@ -129,14 +129,14 @@ function footer() {
   const historyLabel = state.showHistory ? tr("Back") : tr("Recent");
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 py-3 gap-2" },
+    { tw: "w-full items-center justify-between px-5 py-2.5 gap-2 bg-[#a1844c]/[7%] rounded-b-[9px]" },
     h(
       "ButtonBase",
       {
         key: "panel-history",
         label: historyLabel,
         disabled: !state.history.length || isBusy,
-        tw: "items-center gap-2 rounded-lg py-1.5 px-2 hover:bg-surfaceHover disabled:opacity-50",
+        tw: "items-center gap-2 rounded py-1.5 hover:bg-surfaceHover disabled:opacity-50",
         onClick: () => {
           state.showHistory = !state.showHistory;
           repaint();
@@ -159,14 +159,17 @@ function footer() {
         width: ACTION_WIDTH,
         disabled: !enabled,
         onClick: isBusy ? stop : submitDraft,
-        tw: "h-8 items-center justify-center gap-3 rounded-lg bg-[#CE3042] hover:bg-[#B82739] pressed:bg-[#A51E31] disabled:bg-surfaceHover shrink-0",
+        tw: "h-8 items-center justify-center gap-3 rounded-md bg-inverse hover:bg-inverse/85 pressed:bg-inverse/75 disabled:bg-text/5 shrink-0",
       },
-      h("Text", { text: label, tw: `text-[13px] font-semibold ${enabled ? "text-white" : "text-textMuted"}` }),
+      h("Text", {
+        text: label,
+        tw: `text-[13px] font-semibold ${enabled ? "text-inverseText" : "text-textMuted"}`,
+      }),
       isBusy
-        ? icon(ICON.stop, 16, "white")
+        ? icon(ICON.stop, 16, "inverseText")
         : h("Text", {
             text: $metrix.platform === "darwin" ? "⌘ ↵" : "Ctrl ↵",
-            tw: `rounded px-1.5 py-0.5 text-[11px] font-medium ${enabled ? "text-white bg-white/20" : "text-textMuted bg-surface"}`,
+            tw: `text-[11px] font-medium ${enabled ? "text-inverseText/75" : "text-textMuted"}`,
           }),
     ),
   );
@@ -174,22 +177,16 @@ function footer() {
 
 function resultSection() {
   if (state.status === "error") {
-    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView(true));
+    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView());
   }
   if (state.status === "idle" && !state.output) return emptyView(false);
-  const meta = metaText();
   return h(
     "Column",
     { tw: "w-full gap-2" },
     h(
       "Row",
       { tw: "w-full items-center justify-between gap-2" },
-      h("Text", {
-        text: meta || tr("Translation"),
-        tooltip: meta,
-        tw: "text-[12px] font-medium text-textMuted truncate min-w-0 flex-1",
-        maxLines: 1,
-      }),
+      resultMeta(tr("Translation")),
       retryButton("panel-retry", busy()),
       copyButton("panel-copy"),
     ),
@@ -206,8 +203,8 @@ function historyRow(entry, index) {
       key: `hist-${index}-${entry.at || 0}`,
       label: title,
       fillWidth: true,
-      padding: [8, 10],
-      radius: 8,
+      padding: [8, 0],
+      radius: 4,
       cursor: "pointer",
       hover: { background: "surfaceHover" },
       pressed: { background: "surfacePressed" },
@@ -223,7 +220,7 @@ function historyRow(entry, index) {
         { tw: "w-full items-center justify-between gap-2 min-w-0" },
         h("Text", {
           text: title,
-          tw: "text-[13px] font-medium text-text truncate flex-1 min-w-0",
+          tw: "text-[14px] font-medium text-text truncate flex-1 min-w-0",
           maxLines: 1,
         }),
         h("Text", {
@@ -319,9 +316,8 @@ export function renderPanel() {
       "Column",
       { fillWidth: true, maxWidth: PANEL.maxWidth, grow: 1, minHeight: 0 },
       header(),
-      h("Divider"),
       inputArea(),
-      h("Divider"),
+      rule(),
       h(
         "Scroll",
         {
@@ -329,12 +325,10 @@ export function renderPanel() {
           grow: 1,
           minHeight: 0,
           fillWidth: true,
-          background: "surface",
-          padding: [10, 16, 12, 16],
+          padding: [10, 20, 16, 20],
         },
         state.showHistory ? historySection() : resultSection(),
       ),
-      h("Divider"),
       footer(),
     ),
     h("AlertDialog", {

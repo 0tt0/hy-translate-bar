@@ -31,7 +31,7 @@ export function wordCard(word, langCode, showTitle) {
     h(
       "Row",
       { tw: "w-full items-center gap-2 flex-wrap" },
-      showTitle ? h("Text", { text: state.source, tw: "text-[20px] font-semibold text-text", wrap: true }) : null,
+      showTitle ? h("Text", { text: state.source, tw: "text-[24px] font-serif font-semibold text-text", wrap: true }) : null,
       word.pronunciation
         ? h("Text", {
             text: word.pronunciation,
@@ -54,7 +54,7 @@ export function wordCard(word, langCode, showTitle) {
             : null,
           h("Text", {
             text: sense.definition,
-            tw: "text-[14px] text-text leading-snug flex-1 min-w-0",
+            tw: "text-[15px] text-text leading-normal flex-1 min-w-0",
             wrap: true,
           }),
           sense.contextMatch
@@ -64,12 +64,20 @@ export function wordCard(word, langCode, showTitle) {
         sense.exampleSource || sense.exampleTarget
           ? h(
               "Column",
-              { tw: "w-full gap-1 pl-3 border-l-2 border-[#DB3945]/60" },
+              { tw: "w-full gap-1 pl-3 border-l-2 border-text/35" },
               sense.exampleSource
-                ? h("Text", { text: sense.exampleSource, tw: "text-[13px] text-text leading-snug", wrap: true })
+                ? h("Text", {
+                    text: sense.exampleSource,
+                    tw: "text-[15px] font-serif text-text leading-snug",
+                    wrap: true,
+                  })
                 : null,
               sense.exampleTarget
-                ? h("Text", { text: sense.exampleTarget, tw: "text-[13px] text-textMuted leading-snug", wrap: true })
+                ? h("Text", {
+                    text: sense.exampleTarget,
+                    tw: "text-[14px] text-textMuted leading-snug",
+                    wrap: true,
+                  })
                 : null,
             )
           : null,

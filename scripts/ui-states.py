@@ -133,8 +133,8 @@ def state(name, *, source=None, fx=None, steps=None, scheduled=False, theme="lig
 
 
 # ── 面板：正常流 ────────────────────────────────────────────────
-state("01-panel-empty", steps=[{"action": "render"}], expect=["Nothing to translate yet"])
-state("02-panel-draft", steps=[TRANSLATE_STEPS[0], {"action": "render"}], expect=["chars", "Translate to Chinese"], absent=["Nothing to translate yet"])
+state("01-panel-empty", steps=[{"action": "render"}], expect=["Select text in any app"])
+state("02-panel-draft", steps=[TRANSLATE_STEPS[0], {"action": "render"}], expect=["chars", "Translate to Chinese"], absent=["Select text in any app"])
 state("03-panel-streaming", source=inject(
     f'state.status = "streaming"; state.source = {json.dumps(SAMPLE)}; state.draft = {json.dumps(SAMPLE)};'
 ), scheduled=True, expect=["Translating"])
@@ -204,7 +204,7 @@ state("28-panel-capture-canceled", source=patch(BASE, [
     (SCHED, SCHED + "\n    state.support.capture = true; state.support.ocr = true;"),
 ]), scheduled=True,
       steps=[{"action": "invoke", "target": {"key": "panel-ocr"}, "handler": "onClick"}] + RENDERS,
-      expect=["Nothing to translate yet"], absent=["Couldn’t capture screen", "Screen recording"], tray_error=None)
+      expect=["Select text in any app"], absent=["Couldn’t capture screen", "Screen recording"], tray_error=None)
 
 # ── 查词 ───────────────────────────────────────────────────────
 # fixture 是真实捕获的查词流：整段 JSON 非法（音标缺引号），验证容错后词条卡片正常。
@@ -243,7 +243,7 @@ state("30-panel-word-partial", source=patch(BASE, [
 
 # ── 划词浮窗（把浮窗树当作面板渲染，仅用于自检） ─────────────────
 POP = patch(BASE, [POPOVER])
-state("18-popover-idle", source=POP, scheduled=True, expect=["Nothing to translate yet"])
+state("18-popover-idle", source=POP, scheduled=True, expect=["Select text in any app"])
 state("19-popover-streaming", source=patch(BASE, [
     POPOVER,
     (SCHED_HEAD, SCHED_HEAD + '\n    state.status = "streaming"; state.source = ' + json.dumps(SAMPLE)
@@ -391,7 +391,7 @@ def cross_check(report):
     if len(set(widths.values())) > 1:
         problems.append(f"面板操作槽宽度不一致：{widths}")
 
-    # 浮窗：头部下拉与页脚元信息必须左对齐（同一 16px 内缩）
+    # 浮窗：头部图标与页脚元信息必须左对齐（同一 20px 内缩）
     for row in report:
         if not row["name"].startswith(("18-", "19-", "20-", "21-", "22-", "23-")) or not row.get("image"):
             continue

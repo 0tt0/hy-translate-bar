@@ -18,6 +18,7 @@ test("failure 按 kind 取默认标题，也允许显式标题", () => {
 test("reason 带上 HTTP 状态并截断过长消息", () => {
   assert.equal(reason({ status: 500, message: "upstream exploded" }), "HTTP 500: upstream exploded");
   assert.equal(reason({ status: 500 }), "HTTP 500");
+  assert.equal(reason({ status: 401, message: "HTTP 401" }), "HTTP 401");
   assert.equal(reason(new Error("boom")), "boom");
   assert.equal(reason({}), tr("Request failed. Please retry."));
   assert.equal(reason({ message: "x".repeat(300) }).length, 201);

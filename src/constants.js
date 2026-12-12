@@ -30,7 +30,7 @@ export const FLUSH_MS = 50;
 /** 复制成功后的图标反馈时长。 */
 export const COPY_FLASH_MS = 1_500;
 /** 输入区右侧操作槽的固定宽度：提交按钮与停止按钮等宽，切换时不推挤左侧。 */
-export const ACTION_WIDTH = 136;
+export const ACTION_WIDTH = 118;
 export const PANEL = { width: 440, height: 410, maxWidth: 560 };
 export const POPOVER = { width: 440, height: 340 };
 
