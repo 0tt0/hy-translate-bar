@@ -39,3 +39,12 @@ test("识别「取景被取消」类错误", async () => {
   }
   assert.equal(isCanceled(null), false);
 });
+
+test("超限的分享图片在读取前被拒绝", async () => {
+  const { translateSharedImage } = await import("../src/image.js");
+  const { state } = await import("../src/state.js");
+  let read = false;
+  await translateSharedImage({ size: 9 * 1024 * 1024, read() { read = true; } }, "Photos");
+  assert.equal(read, false);
+  assert.ok(state.error);
+});

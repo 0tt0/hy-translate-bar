@@ -289,3 +289,21 @@ test("keepAlive 收到任务 promise", async () => {
 
   assert.ok(kept instanceof Promise);
 });
+
+test("系统分享的文本复用翻译流程，打开面板并保活到结果返回", async () => {
+  const { default: dashboard } = await import("../src/main.js");
+  let task;
+  let opened = 0;
+  globalThis.$metrix.panel = { open: () => { opened++; } };
+  queue = [() => done("你好")];
+  dashboard.event("share-action", {
+    id: "translate-share", sourceApp: "Notes", items: [{ type: "text", text: "Hello" }],
+    waitUntil: promise => { task = promise; },
+  });
+  assert.ok(task);
+  await task;
+  assert.equal(opened, 1);
+  assert.equal(state.source, "Hello");
+  assert.equal(state.sourceApp, "Notes");
+  assert.equal(state.output, "你好");
+});

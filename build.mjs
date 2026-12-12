@@ -106,6 +106,12 @@ ${styleOptions()}
     </input>
   </inputs>
 
+  <share-actions>
+    <action id="translate-share" title="Translate with Hy Translate" types="text image" max="1">
+      <locale lang="zh-Hans" title="用黑燕翻译" />
+    </action>
+  </share-actions>
+
   <selection-actions>
     <action id="translate" title="Translate" icon="ri:translate-2" min-length="1" max-length="${SELECTION_MAX}" match="any" present="popover">
       <locale lang="zh-Hans" title="翻译" />

@@ -1,5 +1,6 @@
 // 图片 → 本机 OCR → 翻译：截屏选区、拖放、剪贴板粘贴。
 
+import { probeCapabilities } from "./capabilities.js";
 import { MAX_IMAGE_BYTES, FILE_CHUNK } from "./constants.js";
 import { SCENES } from "./langs.js";
 import { state, repaint, resetResult, setFailure, clearFailure } from "./state.js";
@@ -104,6 +105,22 @@ function queue(token, label, load) {
   }, 0);
 }
 
+export async function translateSharedImage(item, sourceApp) {
+  const token = beginRun();
+  resetResult({ sourceApp, scene: SCENES.selection });
+  state.status = "recognizing";
+  repaint();
+  if (item.size > MAX_IMAGE_BYTES) {
+    return fail(token, "image", { title: tr("Image too large"), detail: tr("Images must be under 8 MiB.") });
+  }
+  try {
+    const [bytes] = await Promise.all([item.read(), probeCapabilities()]);
+    if (isCurrent(token)) await recognize(token, bytes);
+  } catch (err) {
+    fail(token, "image", { detail: reason(err) });
+  }
+}
+
 async function recognize(token, bytes) {
   if (!bytes?.byteLength) return fail(token, "image", { title: tr("Couldn’t read that image.") });
   if (bytes.byteLength > MAX_IMAGE_BYTES) {
@@ -120,7 +137,7 @@ async function recognize(token, bytes) {
   if (!text) return fail(token, "image", { title: tr("No text found in the image.") });
 
   state.draft = text;
-  translate({ text, scene: SCENES.selection, sourceApp: state.sourceApp });
+  return translate({ text, scene: SCENES.selection, sourceApp: state.sourceApp });
 }
 
 /** 截屏选区。desktop.captureRegion 必须是本次点击的第一个 await。 */

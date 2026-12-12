@@ -1,6 +1,8 @@
 // Worker 入口：scheduled / event / render。事件处理保持扁平的分发表。
 
 import { state, applyInputs, repaint, resetUi } from "./state.js";
+import { openPanel } from "./host.js";
+import { translateSharedImage } from "./image.js";
 import { loadHistory } from "./history.js";
 import { probeCapabilities } from "./capabilities.js";
 import { translate, stop } from "./translate.js";
@@ -19,6 +21,20 @@ const hydrate = (env) => {
 };
 
 const handlers = {
+  "share-action": (payload) => {
+    const item = payload?.items?.[0];
+    if (payload?.id !== "translate-share" || !item) return;
+    const sourceApp = payload.sourceApp || "";
+    if (item.type === "image") {
+      const task = translateSharedImage(item, sourceApp);
+      payload.waitUntil?.(task);
+    } else if (item.type === "text" && item.text?.trim()) {
+      state.draft = item.text;
+      translate({ text: item.text, scene: SCENES.selection, sourceApp, keepAlive: payload.waitUntil });
+    } else return;
+    void openPanel();
+  },
+
   "selection-action": (payload) => {
     applyInputs(payload?.inputs);
     translate({

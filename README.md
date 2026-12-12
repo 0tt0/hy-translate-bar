@@ -28,6 +28,7 @@ There is nothing to sign in to and nothing to configure. On first use the dashbo
 
 **Translate without opening the panel**
 - Select text in any app, then pick **Translate** (or **Look up** for a single word) on the selection bar. The result appears in a popover next to the selection, with pin, copy, retry and stop.
+- Enable **Translate with Hy Translate** under Share Actions to send one text item or image from the system share menu. Image OCR runs locally on macOS. Only the text goes to the translation service.
 - Set an optional global shortcut: it translates the current selection and opens the popover, or opens the panel when nothing is selected.
 
 **A panel for typing, pasting and dropping**
