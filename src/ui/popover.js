@@ -7,7 +7,7 @@ import { togglePin, closePopover } from "../popover.js";
 import { POPOVER } from "../constants.js";
 import { tr } from "../i18n.js";
 import { ICON } from "../icons.js";
-import { h, iconButton, toast, SURFACE } from "./node.js";
+import { h, iconButton, toast, brandIcon, SURFACE } from "./node.js";
 import { langSelect, styleSelect } from "./selects.js";
 import {
   metaText,
@@ -23,7 +23,6 @@ import {
 export function renderPopover() {
   const meta = metaText();
   const isBusy = busy();
-  const source = sourceBlock("pop", [], { padX: 8 });
   const pinHint = $metrix.platform === "darwin" ? "⌘⇧P" : "Ctrl+Shift+P";
 
   return h(
@@ -45,12 +44,13 @@ export function renderPopover() {
     // 可拖动头部
     h(
       "Row",
-      { dragWindow: true, tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+      { dragWindow: true, tw: "w-full items-center justify-between px-4 py-3 gap-2" },
       h(
         "Row",
         { tw: "items-center gap-1.5 min-w-0" },
-        styleSelect("pop-style", 96),
-        langSelect("pop-lang", 112),
+        brandIcon(),
+        styleSelect("pop-style"),
+        langSelect("pop-lang"),
       ),
       h(
         "Row",
@@ -66,12 +66,23 @@ export function renderPopover() {
       ),
     ),
     h("Divider"),
-    // 原文块：外层 px-2 + 按钮 padX 8 = 文本内缩 16px；悬停高亮块对称地向外多占 8px。
-    source ? h("Column", { tw: "w-full px-2 py-2" }, source) : null,
     h(
       "Scroll",
-      { key: "pop-scroll", grow: 1, minHeight: 0, fillWidth: true, paddingX: 16, paddingY: 10 },
-      state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true),
+      {
+        key: `pop-scroll-${state.renderKey}`,
+        grow: 1,
+        minHeight: 0,
+        fillWidth: true,
+        paddingX: 16,
+        paddingY: 12,
+        background: "surface",
+      },
+      h(
+        "Column",
+        { tw: "w-full gap-3" },
+        sourceBlock("pop"),
+        state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true),
+      ),
     ),
     h("Divider"),
     // 底部状态与操作

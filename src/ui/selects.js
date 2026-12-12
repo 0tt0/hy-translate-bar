@@ -7,22 +7,29 @@ import { ZH, tr } from "../i18n.js";
 import { h } from "./node.js";
 
 const options = (list) =>
-  list.map((item) => ({ value: item.value ?? item.code, label: ZH ? item.zh : item.en }));
+  list.map((item) => ({
+    value: item.value ?? item.code,
+    label: item.value === "default" ? tr("Default style") : ZH ? item.zh : item.en,
+  }));
 
-export const langSelect = (key, width) =>
+const trigger = "min-w-0 border-0 bg-surface rounded-lg px-1.5 gap-1 py-1.5 text-[12px] font-medium";
+
+export const langSelect = (key) =>
   h("Select", {
     key,
-    items: [{ value: "auto", label: tr("Auto") }, ...options(LANGS)],
+    items: [{ value: "auto", label: tr("Auto target") }, ...options(LANGS)],
     value: target(),
-    width,
+    width: 148,
+    tw: trigger,
     onChange: setTarget,
   });
 
-export const styleSelect = (key, width) =>
+export const styleSelect = (key) =>
   h("Select", {
     key,
     items: options(STYLES),
     value: style(),
-    width,
+    width: 128,
+    tw: trigger,
     onChange: setStyle,
   });

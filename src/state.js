@@ -21,6 +21,7 @@ export const state = {
   output: "",
   word: null,
   detected: null,
+  resultTarget: "",
   /** 多段翻译的进度（仅流式期间有值）。 */
   parts: { index: 0, total: 0 },
   elapsedMs: 0,
@@ -33,6 +34,7 @@ export const state = {
   copied: false,
   speaking: false,
   toast: null,
+  showHistory: false,
   confirmClear: false,
   dropHover: false,
   shortcutError: "",
@@ -106,9 +108,12 @@ export function resetResult({ source = "", sourceApp = "", truncated = false, sc
   state.output = "";
   state.word = null;
   state.detected = null;
+  state.resultTarget = "";
   state.parts = { index: 0, total: 0 };
   state.elapsedMs = 0;
   state.error = null;
+  state.confirmClear = false;
+  state.showHistory = false;
   state.showSource = false;
   state.copied = false;
   state.renderKey += 1;
@@ -156,6 +161,7 @@ export function resetUi() {
   clearTimeout(copyTimer);
   paintTimer = copyTimer = null;
   state.pinned = false;
+  state.showHistory = false;
   state.showSource = false;
   state.copied = false;
   state.speaking = false;

@@ -1,6 +1,6 @@
 {
   "name": "hy-translate-bar",
-  "version": "0.1.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Metrix.Bar menu bar dashboard: Hy Translate (黑燕翻译) — translate text, selections and screenshots with the Tencent Hunyuan service, zero configuration",
   "license": "Apache-2.0",

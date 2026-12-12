@@ -97,7 +97,7 @@ docs/ui-states/       自检产物目录：图不入库（.gitignore 忽略）�
 ```sh
 pnpm install
 pnpm build      # src/ → hy-translate.bar
-pnpm test       # node --test tests/*.test.js（83 个用例）
+pnpm test       # node --test tests/*.test.js（84 个用例）
 pnpm check      # build --check（XML / CDATA / apis 审计 / 构建新鲜度）+ test
 ```
 
@@ -108,7 +108,7 @@ pnpm check      # build --check（XML / CDATA / apis 审计 / 构建新鲜度）
 
 - **自定义请求头 + SSE 可用**：`x-source` / `x-id` / `x-token` 正常送达；`res.body.getReader()` + `TextDecoder` 增量解析正常。
 - **响应体必须读完或 cancel**：未读的响应会占住宿主的并发槽（4 个）。401 重试前先 `res.body.cancel()`。
-- **`material="transparent"` 去掉 flyout 的外层阴影、填充与边框**（surfaces.md：`solid` / `glass` 都带圆角与阴影）。面板与浮窗根节点用 `ui/node.js` 的 `SURFACE`（`bg-surface border border-border rounded-[10px]`）自绘扁平表面，刻意不加阴影。
+- **`material="transparent"` 去掉 flyout 的外层阴影、填充与边框**（surfaces.md：`solid` / `glass` 都带圆角与阴影）。面板与浮窗根节点用 `ui/node.js` 的 `SURFACE`（`bg-background border border-border rounded-[14px]`）自绘扁平表面，刻意不加阴影。
 - **`tw` 会被宿主解析成原生属性**：`/v0/check` 返回的 `view` 里没有 `tw`，只有 `absolute: true`、`zIndex: 10` 之类；结构断言要按解析后的属性写。
 - **原生对齐属性只接受宿主枚举**：`alignItems: "flex-end"` 会报 `native_props: prop value cannot be converted`；对齐一律走 tw（`items-end` / `justify-end`）。
 - **fixture 模式必须给图标**：`fixture.icons` 里要列出所有 `ri:…` 名称，否则报 `unmatched fixture icon`。
@@ -124,8 +124,7 @@ pnpm check      # build --check（XML / CDATA / apis 审计 / 构建新鲜度）
   - 新增了 `dict.youdao.com` 网络权限：查词时**单词**会发给有道，这是引入发音的代价（README 已写明）。
 - **截图 OCR 仅 macOS**；其他平台直接给「不支持」提示，不静默失败。
 - **`selectionPopover.setPinned(pinned)` / `open()` / `close()` 返回 `{ open, pinned }` 状态对象**（`/v0/types` 的 `SelectionPopoverState`），不是布尔：镜像 `state.pinned` 要读 `.pinned`。把整个对象当布尔会让「取消固定」失效——宿主已取消，界面永远显示已固定（已修，见 `src/popover.js` 的 `togglePin`）。pinned 镜像统一走 `syncPinned()`，并用代次丢弃迟到的 `setPinned` 响应（连点 / 关闭后返回不会覆盖新状态）。
-- **长文本下的收缩**：`ButtonBase` 需要显式 `grow: 1, shrink: 1` + `tw: "min-w-0"` 才会在长文本时收缩，否则同一行右侧的图标按钮会溢出卡片（已修，见 `ui/result.js` 的 `sourceBlock`）。
-- **左对齐约定**：面板与浮窗的所有区块统一内缩 16px（头部 `px-4`、结果 `Scroll` 的 `paddingX: 16`、页脚 `px-4`；原文块按所在容器折算）。原文开关按钮的水平内边距默认 `padX=0`（`padding: [4, padX]`），在面板卡片 `p-3` 里标签与正文左对齐；浮窗没有右侧操作按钮，原文块用外层 `px-2` + `padX: 8` —— 文本仍停在 16px，悬停高亮块左右各外扩 8px，不贴文字也不左右不对称。操作栏按**过滤后的可见动作**判断，空时不渲染（否则 `gap-2` 会让高亮右侧多缩进 8px）。
+- **布局**：面板和浮窗的头部、输入区、结果区和页脚统一内缩 16px。原文与草稿相同时省略摘要；编辑草稿后，旧译文的原文应可展开。查词时只在输入框未显示源词时渲染词头。
 - **历史用 `localStorage`**：有界 20 条、每字段截断 2000 字符、词条最多 3 个义项；空存储或损坏存储都能正常启动。
 - **语言别名**：上游把 `no` 映射成 `nl`（挪威语→荷兰语），我们没有沿用；`src/langs.js` 只保留基础码推不出来的别名（`zh-tw` / `zh-hant` / `zh-hk` → `zh-TR`，`in` → `id`，`tl` → `fil`）。
 
@@ -155,7 +154,7 @@ curl -fsS -X POST -H "$AUTH" -H "Content-Type: application/json" \
   "$MB/v0/dashboards/$ID/ui/actions"
 ```
 
-**`scripts/ui-states.py`** 渲染 32 个状态（面板空态 / 草稿 / 翻译中 / 翻译中有输出 / 完成 / 深色 / 历史 / 清空确认 / 拖入提示 / 已停止 / 快捷键失败 / 超长分段 / 5 种请求错误 / 4 种图片与权限错误 / 取景取消不报错 / 查词 4 态（完成 / 流式中 / 部分字段 / 朗读中）/ 浮窗 6 态），断言关键文案、托盘错误串、`{valid, diagnostics}`，并做**跨状态布局稳定性检查**：
+**`scripts/ui-states.py`** 渲染 33 个状态（面板空态 / 草稿 / 翻译中 / 翻译中有输出 / 完成 / 改稿 / 深色 / 历史 / 清空确认 / 拖入提示 / 已停止 / 快捷键失败 / 超长分段 / 5 种请求错误 / 4 种图片与权限错误 / 取景取消不报错 / 查词 4 态（完成 / 流式中 / 部分字段 / 朗读中）/ 浮窗 6 态），断言关键文案、托盘错误串、`{valid, diagnostics}`，并做**跨状态布局稳定性检查**：
 
 - 面板操作槽 `panel-action` 宽度在所有面板状态恒为 `ACTION_WIDTH`（提交按钮与停止按钮等宽，切换不推挤左侧）；
 - 浮窗头部下拉与页脚元信息左边缘对齐（像素级，±2 DIP）——页脚不放 Spinner 槽位，忙碌状态由结果区与红色停止按钮表达；

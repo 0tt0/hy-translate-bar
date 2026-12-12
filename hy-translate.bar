@@ -1,7 +1,7 @@
 <bar protocol-version="0"
      id="hy-translate"
      title="Hy Translate"
-     version="0.1.1"
+     version="0.3.0"
      min-app-version="0.4.1"
      license="Apache-2.0"
      category="productivity"
@@ -118,13 +118,12 @@ var TIMEOUT_MS = 45e3;
 var REFRESH_LEAD_MS = 6e4;
 var HISTORY_KEY = "hy-translate.history";
 var HISTORY_MAX = 20;
-var HISTORY_SHOWN = 6;
 var HISTORY_FIELD_MAX = 2e3;
 var HISTORY_SENSES_MAX = 3;
 var FLUSH_MS = 50;
 var COPY_FLASH_MS = 1500;
 var ACTION_WIDTH = 136;
-var PANEL = { width: 440, height: 520, maxWidth: 560 };
+var PANEL = { width: 440, height: 410, maxWidth: 560 };
 var POPOVER = { width: 440, height: 340 };
 var TTS_ORIGIN = "https://dict.youdao.com";
 var TTS_PATH = "/dictvoice";
@@ -282,6 +281,7 @@ var state = {
   output: "",
   word: null,
   detected: null,
+  resultTarget: "",
   /** 多段翻译的进度（仅流式期间有值）。 */
   parts: { index: 0, total: 0 },
   elapsedMs: 0,
@@ -293,6 +293,7 @@ var state = {
   copied: false,
   speaking: false,
   toast: null,
+  showHistory: false,
   confirmClear: false,
   dropHover: false,
   shortcutError: "",
@@ -347,9 +348,12 @@ function resetResult({ source = "", sourceApp = "", truncated = false, scene = S
   state.output = "";
   state.word = null;
   state.detected = null;
+  state.resultTarget = "";
   state.parts = { index: 0, total: 0 };
   state.elapsedMs = 0;
   state.error = null;
+  state.confirmClear = false;
+  state.showHistory = false;
   state.showSource = false;
   state.copied = false;
   state.renderKey += 1;
@@ -385,6 +389,7 @@ function resetUi() {
   clearTimeout(copyTimer);
   paintTimer = copyTimer = null;
   state.pinned = false;
+  state.showHistory = false;
   state.showSource = false;
   state.copied = false;
   state.speaking = false;
@@ -509,7 +514,7 @@ var STRINGS = {
   "zh-Hans": {
     "Hy Translate": "\u9ED1\u71D5\u7FFB\u8BD1",
     "Translate": "\u7FFB\u8BD1",
-    "Auto": "\u81EA\u52A8",
+    "Default style": "\u9ED8\u8BA4\u98CE\u683C",
     "Type or paste text to translate\u2026": "\u8F93\u5165\u6216\u7C98\u8D34\u8981\u7FFB\u8BD1\u7684\u5185\u5BB9\u2026",
     "Translating\u2026": "\u6B63\u5728\u7FFB\u8BD1\u2026",
     "Recognizing\u2026": "\u6B63\u5728\u8BC6\u522B\u6587\u5B57\u2026",
@@ -519,7 +524,11 @@ var STRINGS = {
     "Show source": "\u5C55\u5F00\u539F\u6587",
     "Hide source": "\u6536\u8D77\u539F\u6587",
     "Truncated": "\u5DF2\u622A\u65AD",
-    "Recent": "\u6700\u8FD1",
+    "Recent": "\u6700\u8FD1\u7FFB\u8BD1",
+    "Back": "\u8FD4\u56DE",
+    "Translation": "\u8BD1\u6587",
+    "Translate to {lang}": "\u7FFB\u8BD1\u4E3A{lang}",
+    "Auto target": "\u81EA\u52A8\u9009\u62E9\u8BED\u8A00",
     "Clear history": "\u6E05\u7A7A\u5386\u53F2",
     "Clear 1 history item?": "\u6E05\u7A7A 1 \u6761\u5386\u53F2\u8BB0\u5F55\uFF1F",
     "Clear {n} history items?": "\u6E05\u7A7A {n} \u6761\u5386\u53F2\u8BB0\u5F55\uFF1F",
@@ -564,8 +573,6 @@ var STRINGS = {
     "Play pronunciation": "\u6717\u8BFB",
     "Stop pronunciation": "\u505C\u6B62\u6717\u8BFB",
     "Pronunciation": "\u97F3\u6807",
-    "Senses": "\u91CA\u4E49",
-    "Example": "\u4F8B\u53E5",
     "Matches context": "\u7B26\u5408\u8BED\u5883",
     "Screenshot": "\u622A\u56FE",
     "Dropped image": "\u62D6\u5165\u7684\u56FE\u7247",
@@ -1068,12 +1075,14 @@ function beginRun() {
   return current;
 }
 var isCurrent = (token) => current?.id === token.id;
+var resolveTarget = (source) => target() === "auto" ? pickAutoTarget(source, UI_LOCALE) : normalizeLang(target());
 function translate2({ text, scene = SCENES.auto, sourceApp = "", truncated = false, keepAlive } = {}) {
   const source = String(text ?? "").trim();
   if (!source) return;
   const token = beginRun();
   resetResult({ source, sourceApp, truncated, scene });
-  const targetLang = target() === "auto" ? pickAutoTarget(source, UI_LOCALE) : normalizeLang(target());
+  const targetLang = resolveTarget(source);
+  state.resultTarget = targetLang;
   const styleValue = style();
   state.status = "streaming";
   repaint();
@@ -1171,6 +1180,7 @@ function restore(entry) {
   state.output = entry.output;
   state.word = entry.word || null;
   state.detected = entry.detected ? { code: entry.detected, label: "" } : null;
+  state.resultTarget = entry.target || "";
   if (entry.target) state.targetOverride = normalizeLang(entry.target);
   if (entry.style) state.styleOverride = entry.style;
   state.status = "done";
@@ -1486,6 +1496,7 @@ function duration(ms) {
 // src/icons.js
 var ICON = {
   translate: "ri:translate",
+  book: "ri:book-open-line",
   copy: "ri:file-copy-line",
   check: "ri:check-line",
   retry: "ri:refresh-line",
@@ -1505,7 +1516,7 @@ var TRAY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill
 var GLYPH_ICON = `data:image/svg+xml,${encodeURIComponent(TRAY_SVG)}`;
 
 // src/ui/node.js
-var SURFACE = "bg-surface border border-border rounded-[10px]";
+var SURFACE = "bg-background border border-border rounded-[14px]";
 var h = (type, props, ...children) => ({
   type,
   props: props || {},
@@ -1519,6 +1530,11 @@ var icon = (name, size = 16, color = "textMuted") => h("Icon", {
   ...color ? { textColor: color } : {},
   shrink: 0
 });
+var brandIcon = () => h(
+  "Box",
+  { tw: "size-7 rounded-lg bg-[#DB3945] items-center justify-center shrink-0" },
+  icon(ICON.translate, 18, "white")
+);
 function iconButton(key, name, label, onClick, { active = false, disabled = false, color = "", shortcut = "" } = {}) {
   const baseColor = color || (active ? "text" : "textMuted");
   const hoverColor = color || "text";
@@ -1598,19 +1614,25 @@ function placeholder(name, title, detail, { danger = false, tooltip = "", action
 }
 
 // src/ui/selects.js
-var options = (list) => list.map((item) => ({ value: item.value ?? item.code, label: ZH ? item.zh : item.en }));
-var langSelect = (key, width) => h("Select", {
+var options = (list) => list.map((item) => ({
+  value: item.value ?? item.code,
+  label: item.value === "default" ? tr("Default style") : ZH ? item.zh : item.en
+}));
+var trigger = "min-w-0 border-0 bg-surface rounded-lg px-1.5 gap-1 py-1.5 text-[12px] font-medium";
+var langSelect = (key) => h("Select", {
   key,
-  items: [{ value: "auto", label: tr("Auto") }, ...options(LANGS)],
+  items: [{ value: "auto", label: tr("Auto target") }, ...options(LANGS)],
   value: target(),
-  width,
+  width: 148,
+  tw: trigger,
   onChange: setTarget
 });
-var styleSelect = (key, width) => h("Select", {
+var styleSelect = (key) => h("Select", {
   key,
   items: options(STYLES),
   value: style(),
-  width,
+  width: 128,
+  tw: trigger,
   onChange: setStyle
 });
 
@@ -1627,65 +1649,48 @@ function speakButton(langCode) {
     { active: on }
   );
 }
-function wordCard(word, langCode = "") {
-  const children = [];
-  const speaker = speakButton(langCode);
-  if (word.pronunciation) {
-    children.push(
-      h(
-        "Row",
-        { tw: "items-center gap-2 flex-wrap" },
-        h("Text", { text: tr("Pronunciation"), tw: "text-[11px] font-semibold text-textMuted" }),
-        h("Text", { text: word.pronunciation, tw: "text-[13px] text-text font-mono" }),
-        speaker
-      )
-    );
-  }
-  if (word.senses?.length) {
-    children.push(
-      h(
-        "Row",
-        { tw: "w-full items-center justify-between gap-2" },
-        h("Text", { text: tr("Senses"), tw: "text-[11px] font-semibold text-textMuted" }),
-        // 没有音标行时，朗读按钮落在这一行，保证总能点到。
-        word.pronunciation ? null : speaker
-      )
-    );
-    for (const [index, sense] of word.senses.entries()) {
-      children.push(
+var hasWordDetails = (word) => !!(word?.pronunciation || word?.senses?.length);
+function wordCard(word, langCode, showTitle) {
+  if (!hasWordDetails(word)) return null;
+  return h(
+    "Column",
+    { tw: "w-full gap-3" },
+    h(
+      "Row",
+      { tw: "w-full items-center gap-2 flex-wrap" },
+      showTitle ? h("Text", { text: state.source, tw: "text-[20px] font-semibold text-text", wrap: true }) : null,
+      word.pronunciation ? h("Text", {
+        text: word.pronunciation,
+        tooltip: tr("Pronunciation"),
+        tw: "text-[14px] text-textMuted",
+        wrap: true
+      }) : null,
+      speakButton(langCode)
+    ),
+    (word.senses || []).map(
+      (sense, index) => h(
+        "Column",
+        { key: `sense-${index}`, tw: "w-full gap-2" },
         h(
+          "Row",
+          { tw: "w-full items-start gap-2" },
+          sense.pos ? h("Text", { text: sense.pos, tw: "text-[13px] italic font-medium text-textMuted shrink-0" }) : null,
+          h("Text", {
+            text: sense.definition,
+            tw: "text-[14px] text-text leading-snug flex-1 min-w-0",
+            wrap: true
+          }),
+          sense.contextMatch ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-textMuted shrink-0" }) : null
+        ),
+        sense.exampleSource || sense.exampleTarget ? h(
           "Column",
-          { key: `sense-${index}`, tw: "w-full gap-1" },
-          h(
-            "Row",
-            { tw: "items-start gap-2" },
-            sense.pos ? h("Text", { text: sense.pos, tw: "text-[11px] font-semibold text-accent shrink-0" }) : null,
-            h("Text", {
-              text: sense.definition,
-              tw: "text-[13px] text-text leading-snug flex-1 min-w-0",
-              wrap: true
-            }),
-            sense.contextMatch ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-success shrink-0" }) : null
-          ),
-          sense.exampleSource || sense.exampleTarget ? h(
-            "Column",
-            { tw: "w-full gap-0.5 pl-2 border-l-2 border-border" },
-            h("Text", {
-              text: `${tr("Example")} \xB7 ${sense.exampleSource}`,
-              tw: "text-[12px] text-textMuted leading-snug",
-              wrap: true
-            }),
-            h("Text", {
-              text: sense.exampleTarget,
-              tw: "text-[12px] text-text leading-snug",
-              wrap: true
-            })
-          ) : null
-        )
-      );
-    }
-  }
-  return children.length ? h("Column", { tw: "w-full gap-2" }, children) : null;
+          { tw: "w-full gap-1 pl-3 border-l-2 border-[#DB3945]/60" },
+          sense.exampleSource ? h("Text", { text: sense.exampleSource, tw: "text-[13px] text-text leading-snug", wrap: true }) : null,
+          sense.exampleTarget ? h("Text", { text: sense.exampleTarget, tw: "text-[13px] text-textMuted leading-snug", wrap: true }) : null
+        ) : null
+      )
+    )
+  );
 }
 
 // src/ui/result.js
@@ -1693,9 +1698,9 @@ function metaText() {
   const parts = [];
   const code = state.detected?.code;
   const detected = code ? langLabel(code, ZH) || state.detected.label || code : "";
-  if (detected) parts.push(fill("Detected {lang}", { lang: detected }));
-  const draft = state.draft.trim();
-  if (draft) parts.push(fill("{n} chars", { n: draft.length }));
+  const destination = langLabel(state.resultTarget, ZH);
+  if (detected && destination) parts.push(`${detected}  \u2192  ${destination}`);
+  else if (detected) parts.push(fill("Detected {lang}", { lang: detected }));
   if (state.status === "streaming" && state.parts.total > 1) {
     parts.push(fill("Segment {n}/{m}", { n: state.parts.index, m: state.parts.total }));
   }
@@ -1722,81 +1727,65 @@ function loading(label) {
     h("Text", { text: label, tw: "text-[12px] text-textMuted" })
   );
 }
+function sourceInEditor(prefix) {
+  return prefix === "panel" && state.draft.trim() === state.source;
+}
 function resultBody(prefix) {
   if (state.status === "recognizing") return loading(tr("Recognizing\u2026"));
+  const card = state.word && wordCard(state.word, state.detected?.code, !sourceInEditor(prefix));
   if (state.status === "streaming" && state.scene === SCENES.word) {
-    return state.word && wordCard(state.word, state.detected?.code) || loading(tr("Looking up\u2026"));
+    return card || loading(tr("Looking up\u2026"));
   }
   if (state.status === "streaming" && !state.output) return loading(tr("Translating\u2026"));
-  if (state.word) {
-    const card = wordCard(state.word, state.detected?.code);
-    if (card) return card;
-  }
+  if (card) return card;
   if (!state.output) return null;
   return h("MarkdownStream", {
     key: `${prefix}-md-${state.renderKey}`,
     content: state.output,
+    tw: "text-[16px] leading-relaxed",
     wrapCode: true,
     shareSelection: true,
     reveal: state.status === "streaming" ? { unit: "word", catchUp: 120, fade: 140 } : { unit: "atOnce" },
     onLink: openURL
   });
 }
-function sourceBlock(prefix, actions = [], { padX = 0 } = {}) {
-  const actionNodes = actions.filter(Boolean);
-  if (!state.source) {
-    return actionNodes.length ? h("Row", { tw: "w-full items-center justify-end gap-1" }, actionNodes) : null;
+function sourceBlock(prefix) {
+  const visible = sourceInEditor(prefix) || state.status !== "error" && hasWordDetails(state.word);
+  if (!state.source || visible && !state.truncated) {
+    return null;
   }
   const expanded = state.showSource;
   return h(
     "Column",
     { tw: "w-full gap-1" },
     h(
-      "Row",
-      { tw: "w-full items-center justify-between gap-2 min-w-0" },
-      h(
-        "ButtonBase",
-        {
-          key: `${prefix}-source-toggle`,
-          label: expanded ? tr("Hide source") : tr("Show source"),
-          tooltip: state.source.trim().slice(0, 1e3) || tr("Source"),
-          // 水平内边距由 padX 决定：默认 0，面板卡片（p-3）里标签与正文左对齐；
-          // 浮窗用外层 px-2 + padX 8 折算回同一条 16px 内容线，并给悬停高亮留出间距。
-          padding: [4, padX],
-          radius: 6,
-          cursor: "pointer",
-          // 显式收缩：长原文时右侧图标按钮不能被挤出卡片。
-          grow: 1,
-          shrink: 1,
-          tw: "min-w-0",
-          hover: { background: "surfaceHover" },
-          onClick: () => {
-            state.showSource = !state.showSource;
-            repaint();
-          }
-        },
-        h(
-          "Row",
-          { tw: "items-center gap-2 min-w-0 flex-1" },
-          h("Text", {
-            text: expanded ? tr("Hide source") : tr("Source"),
-            tw: "text-[11px] font-semibold text-textMuted shrink-0"
-          }),
-          h("Text", {
-            text: expanded ? state.sourceApp || "" : clip(state.source, 48),
-            tw: "text-[12px] text-textMuted truncate min-w-0",
-            maxLines: 1
-          }),
-          state.truncated ? h("Badge", { text: tr("Truncated") }) : null
-        )
-      ),
-      // 没有可见操作按钮时不渲染空行：否则外层 gap 会在右侧多占 8px，高亮块左右不对称。
-      actionNodes.length ? h("Row", { tw: "items-center gap-1 shrink-0" }, actionNodes) : null
+      "ButtonBase",
+      {
+        key: `${prefix}-source-toggle`,
+        label: expanded ? tr("Hide source") : tr("Show source"),
+        tooltip: state.source.trim().slice(0, 1e3),
+        tw: "w-full items-center gap-2 py-1 rounded-md hover:bg-surfaceHover",
+        onClick: () => {
+          state.showSource = !state.showSource;
+          repaint();
+        }
+      },
+      h("Text", {
+        text: expanded ? tr("Hide source") : tr("Source"),
+        tw: "text-[11px] font-semibold text-textMuted shrink-0"
+      }),
+      h("Text", {
+        text: expanded ? state.sourceApp || "" : clip(state.source, 180),
+        tw: "text-[13px] text-textMuted flex-1 min-w-0 leading-snug",
+        wrap: true,
+        maxLines: prefix === "pop" ? 2 : 1
+      }),
+      state.truncated ? h("Badge", { text: tr("Truncated") }) : null
     ),
     expanded ? h(
       "Scroll",
-      { maxHeight: 96, fillWidth: true, paddingX: padX },
-      h("Text", { text: state.source, tw: "text-[12px] text-textMuted leading-snug", wrap: true })
+      { maxHeight: 96, fillWidth: true },
+      h("Text", { text: state.source, tw: "text-[13px] text-textMuted leading-snug", wrap: true })
     ) : null
   );
 }
@@ -1822,34 +1811,41 @@ function errorView(compact = false) {
     compact
   });
 }
-var emptyView = (compact = false) => placeholder(
-  ICON.translate,
-  tr("Nothing to translate yet"),
-  tr("Type, paste, select text anywhere, or drop an image."),
-  { compact }
-);
+function emptyView(compact = false) {
+  const draft = state.draft.trim();
+  if (!compact && draft) {
+    const lang = langLabel(resolveTarget(draft), ZH);
+    return placeholder(ICON.translate, fill("Translate to {lang}", { lang }), "");
+  }
+  return placeholder(
+    ICON.translate,
+    tr("Nothing to translate yet"),
+    tr("Type, paste, select text anywhere, or drop an image."),
+    { compact }
+  );
+}
 
 // src/ui/panel.js
 function header() {
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+    { tw: "w-full items-center justify-between px-4 py-3 gap-2 flex-wrap" },
     h(
       "Row",
-      { tw: "items-center gap-2 flex-1 min-w-0" },
-      icon(ICON.translate, 16, "textMuted"),
+      { tw: "items-center gap-1.5 shrink-0" },
+      brandIcon(),
       h("Text", {
         text: tr("Hy Translate"),
         tooltip: tr("Hy Translate"),
-        tw: "text-[14px] font-semibold text-text truncate min-w-0",
+        tw: "text-[13px] font-semibold text-text",
         maxLines: 1
       })
     ),
     h(
       "Row",
       { tw: "items-center gap-1.5 shrink-0" },
-      styleSelect("panel-style", 96),
-      langSelect("panel-lang", 112)
+      styleSelect("panel-style"),
+      langSelect("panel-lang")
     )
   );
 }
@@ -1864,20 +1860,21 @@ function dropOverlay() {
   );
 }
 function inputArea() {
-  const meta = metaText();
-  const submitHint = $metrix.platform === "darwin" ? "\u2318\u21B5" : "Ctrl+\u21B5";
+  const count = state.draft.trim().length;
   return h(
     "Column",
-    { tw: "w-full px-4 pt-1 pb-2 gap-2 relative" },
+    { tw: "w-full px-4 pt-3 pb-2 gap-2 relative" },
     state.dropHover ? dropOverlay() : null,
-    h("TextArea", {
+    h("TextAreaBase", {
+      tw: "text-[15px] leading-normal text-text",
       key: "panel-input",
       value: state.draft,
       placeholder: tr("Type or paste text to translate\u2026"),
-      lines: [3, 5],
+      lines: [!count && state.source ? 1 : 3, 4],
       fillWidth: true,
       onChange: (value) => {
         state.draft = value;
+        state.showHistory = false;
         repaint();
       },
       onPaste: () => {
@@ -1889,8 +1886,7 @@ function inputArea() {
       "Row",
       { tw: "w-full items-center justify-between gap-2" },
       h("Text", {
-        text: meta,
-        tooltip: meta,
+        text: count ? fill("{n} chars", { n: count }) : "",
         tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
         maxLines: 1
       }),
@@ -1910,34 +1906,83 @@ function inputArea() {
           tr("Clear input"),
           () => {
             state.draft = "";
+            state.showHistory = false;
             repaint();
           },
           { disabled: !state.draft }
-        ),
-        // 固定宽度槽：提交按钮与停止按钮等宽，切换时不推挤左侧。
-        busy() ? h(
-          "Row",
-          { key: "panel-action", width: ACTION_WIDTH, shrink: 0, tw: "items-center justify-end" },
-          stopButton("panel-stop")
-        ) : h("PrimaryButton", {
-          key: "panel-action",
-          width: ACTION_WIDTH,
-          shrink: 0,
-          text: `${tr("Translate")} ${submitHint}`,
-          disabled: !state.draft.trim(),
-          onClick: submitDraft
-        })
+        )
       )
     ),
     state.shortcutError ? h("Text", { text: state.shortcutError, tw: "text-[11px] text-warning", wrap: true }) : null
   );
 }
-function resultCard() {
+function footer() {
+  const isBusy = busy();
+  const enabled = isBusy || !!state.draft.trim();
+  const label = isBusy ? tr("Stop") : tr("Translate");
+  const historyLabel = state.showHistory ? tr("Back") : tr("Recent");
+  return h(
+    "Row",
+    { tw: "w-full items-center justify-between px-4 py-3 gap-2" },
+    h(
+      "ButtonBase",
+      {
+        key: "panel-history",
+        label: historyLabel,
+        disabled: !state.history.length || isBusy,
+        tw: "items-center gap-2 rounded-lg py-1.5 px-2 hover:bg-surfaceHover disabled:opacity-50",
+        onClick: () => {
+          state.showHistory = !state.showHistory;
+          repaint();
+        }
+      },
+      icon(state.showHistory ? ICON.close : ICON.book),
+      h("Text", {
+        text: historyLabel,
+        tw: "text-[12px] font-medium text-text"
+      }),
+      state.history.length && !state.showHistory ? h("Text", { text: String(state.history.length), tw: "text-[12px] text-textMuted tabular-nums" }) : null
+    ),
+    h(
+      "ButtonBase",
+      {
+        key: "panel-action",
+        label,
+        width: ACTION_WIDTH,
+        disabled: !enabled,
+        onClick: isBusy ? stop : submitDraft,
+        tw: "h-8 items-center justify-center gap-3 rounded-lg bg-[#CE3042] hover:bg-[#B82739] pressed:bg-[#A51E31] disabled:bg-surfaceHover shrink-0"
+      },
+      h("Text", { text: label, tw: `text-[13px] font-semibold ${enabled ? "text-white" : "text-textMuted"}` }),
+      isBusy ? icon(ICON.stop, 16, "white") : h("Text", {
+        text: $metrix.platform === "darwin" ? "\u2318 \u21B5" : "Ctrl \u21B5",
+        tw: `rounded px-1.5 py-0.5 text-[11px] font-medium ${enabled ? "text-white bg-white/20" : "text-textMuted bg-surface"}`
+      })
+    )
+  );
+}
+function resultSection() {
+  if (state.status === "error") {
+    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView(true));
+  }
+  if (state.status === "idle" && !state.output) return emptyView(false);
+  const meta = metaText();
   return h(
     "Column",
-    { tw: "w-full rounded-[10px] bg-surfaceHover border border-border p-3 gap-2" },
-    sourceBlock("panel", [retryButton("panel-retry", busy()), copyButton("panel-copy")]),
-    h("Divider"),
+    { tw: "w-full gap-2" },
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between gap-2" },
+      h("Text", {
+        text: meta || tr("Translation"),
+        tooltip: meta,
+        tw: "text-[12px] font-medium text-textMuted truncate min-w-0 flex-1",
+        maxLines: 1
+      }),
+      retryButton("panel-retry", busy()),
+      copyButton("panel-copy")
+    ),
+    sourceBlock("panel"),
     resultBody("panel")
   );
 }
@@ -1983,7 +2028,6 @@ function historyRow(entry, index) {
   );
 }
 function historySection() {
-  if (!state.history.length) return null;
   return h(
     "Column",
     { tw: "w-full gap-1.5" },
@@ -1999,7 +2043,7 @@ function historySection() {
     h(
       "Column",
       { tw: "w-full gap-0.5" },
-      state.history.slice(0, HISTORY_SHOWN).map((entry, index) => historyRow(entry, index))
+      state.history.map((entry, index) => historyRow(entry, index))
     )
   );
 }
@@ -2018,12 +2062,13 @@ function dropTargetProps() {
 }
 function renderPanel() {
   const shortcuts = state.confirmClear ? {} : {
-    "CmdOrCtrl+R": retry,
+    ...!state.showHistory ? { "CmdOrCtrl+R": retry } : {},
     // 草稿非空时把 ⌘C 留给输入框选区。
-    ...state.output && !state.draft ? { "CmdOrCtrl+C": () => void copyOutput() } : {},
-    ...state.draft ? {
+    ...state.output && !state.draft && !state.showHistory ? { "CmdOrCtrl+C": () => void copyOutput() } : {},
+    ...state.showHistory || state.draft ? {
       Escape: () => {
-        state.draft = "";
+        if (state.showHistory) state.showHistory = false;
+        else state.draft = "";
         repaint();
       }
     } : {}
@@ -2050,17 +2095,23 @@ function renderPanel() {
       "Column",
       { fillWidth: true, maxWidth: PANEL.maxWidth, grow: 1, minHeight: 0 },
       header(),
+      h("Divider"),
       inputArea(),
+      h("Divider"),
       h(
         "Scroll",
-        { key: "panel-scroll", grow: 1, minHeight: 0, fillWidth: true, padding: [8, 16, 12, 16] },
-        h(
-          "Column",
-          { tw: "w-full gap-4" },
-          state.status === "error" ? errorView(false) : state.status !== "idle" || state.output ? resultCard() : emptyView(false),
-          historySection()
-        )
-      )
+        {
+          key: state.showHistory ? "panel-list" : `panel-scroll-${state.renderKey}`,
+          grow: 1,
+          minHeight: 0,
+          fillWidth: true,
+          background: "surface",
+          padding: [10, 16, 12, 16]
+        },
+        state.showHistory ? historySection() : resultSection()
+      ),
+      h("Divider"),
+      footer()
     ),
     h("AlertDialog", {
       key: "confirm-clear-history",
@@ -2070,7 +2121,10 @@ function renderPanel() {
       buttons: [tr("Clear"), tr("Cancel")],
       onAction: (index) => {
         state.confirmClear = false;
-        if (index === 0) clearHistory();
+        if (index === 0) {
+          clearHistory();
+          state.showHistory = false;
+        }
         repaint();
       },
       onDismiss: () => {
@@ -2086,7 +2140,6 @@ function renderPanel() {
 function renderPopover() {
   const meta = metaText();
   const isBusy = busy();
-  const source = sourceBlock("pop", [], { padX: 8 });
   const pinHint = $metrix.platform === "darwin" ? "\u2318\u21E7P" : "Ctrl+Shift+P";
   return h(
     "Column",
@@ -2107,12 +2160,13 @@ function renderPopover() {
     // 可拖动头部
     h(
       "Row",
-      { dragWindow: true, tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+      { dragWindow: true, tw: "w-full items-center justify-between px-4 py-3 gap-2" },
       h(
         "Row",
         { tw: "items-center gap-1.5 min-w-0" },
-        styleSelect("pop-style", 96),
-        langSelect("pop-lang", 112)
+        brandIcon(),
+        styleSelect("pop-style"),
+        langSelect("pop-lang")
       ),
       h(
         "Row",
@@ -2128,12 +2182,23 @@ function renderPopover() {
       )
     ),
     h("Divider"),
-    // 原文块：外层 px-2 + 按钮 padX 8 = 文本内缩 16px；悬停高亮块对称地向外多占 8px。
-    source ? h("Column", { tw: "w-full px-2 py-2" }, source) : null,
     h(
       "Scroll",
-      { key: "pop-scroll", grow: 1, minHeight: 0, fillWidth: true, paddingX: 16, paddingY: 10 },
-      state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true)
+      {
+        key: `pop-scroll-${state.renderKey}`,
+        grow: 1,
+        minHeight: 0,
+        fillWidth: true,
+        paddingX: 16,
+        paddingY: 12,
+        background: "surface"
+      },
+      h(
+        "Column",
+        { tw: "w-full gap-3" },
+        sourceBlock("pop"),
+        state.status === "error" ? errorView(true) : resultBody("pop") || emptyView(true)
+      )
     ),
     h("Divider"),
     // 底部状态与操作
@@ -2207,6 +2272,7 @@ var handlers = {
       case "collapse":
         state.dropHover = false;
         state.confirmClear = false;
+        state.showHistory = false;
         repaint();
         break;
       case "stop":

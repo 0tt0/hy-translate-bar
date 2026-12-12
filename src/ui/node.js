@@ -1,12 +1,13 @@
 // 原生节点与原子件：节点构造、图标按钮、Spinner 槽、Toast、占位块。
 
+import { ICON } from "../icons.js";
 import { state, repaint } from "../state.js";
 
 /**
  * 面板 / 浮窗根节点的表面样式。根元素用 material="transparent" 去掉了宿主的外层阴影、
  * 填充与边框，所以背景、边框与圆角由这里自绘（刻意不加阴影）。
  */
-export const SURFACE = "bg-surface border border-border rounded-[10px]";
+export const SURFACE = "bg-background border border-border rounded-[14px]";
 
 /** 构造原生节点；children 里的 null / undefined / false 会被丢弃。 */
 export const h = (type, props, ...children) => ({
@@ -24,6 +25,13 @@ export const icon = (name, size = 16, color = "textMuted") =>
     ...(color ? { textColor: color } : {}),
     shrink: 0,
   });
+
+export const brandIcon = () =>
+  h(
+    "Box",
+    { tw: "size-7 rounded-lg bg-[#DB3945] items-center justify-center shrink-0" },
+    icon(ICON.translate, 18, "white"),
+  );
 
 /** 28×28 的图标按钮。 */
 export function iconButton(

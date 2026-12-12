@@ -38,7 +38,7 @@ There is nothing to sign in to and nothing to configure. On first use the dashbo
 
 **Translate your way** — 38 languages plus Auto, and 9 styles: default, academic, casual, popular science, business, news, promotional, novel and legal.
 
-**Recent history** — the last 20 translations, one click to restore (its language and style come back with it), and a confirmed clear.
+**Recent history** — open **Recent** to browse the last 20 translations. Select one to restore its text, language and style, or press `Esc` to return to your draft. Clearing history requires confirmation.
 
 **Fits the host** — light and dark themes from Metrix.Bar, and a flat panel surface.
 

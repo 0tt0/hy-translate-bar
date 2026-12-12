@@ -51,6 +51,7 @@ const handlers = {
       case "collapse":
         state.dropHover = false;
         state.confirmClear = false;
+        state.showHistory = false;
         repaint();
         break;
       case "stop":
