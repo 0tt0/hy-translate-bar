@@ -133,8 +133,8 @@ def state(name, *, source=None, fx=None, steps=None, scheduled=False, theme="lig
 
 
 # ── 面板：正常流 ────────────────────────────────────────────────
-state("01-panel-empty", steps=[{"action": "render"}], expect=["Nothing to translate yet"])
-state("02-panel-draft", steps=[TRANSLATE_STEPS[0], {"action": "render"}], expect=["chars"])
+state("01-panel-empty", steps=[{"action": "render"}], expect=["Select text in any app"])
+state("02-panel-draft", steps=[TRANSLATE_STEPS[0], {"action": "render"}], expect=["chars", "Translate to Chinese"], absent=["Select text in any app"])
 state("03-panel-streaming", source=inject(
     f'state.status = "streaming"; state.source = {json.dumps(SAMPLE)}; state.draft = {json.dumps(SAMPLE)};'
 ), scheduled=True, expect=["Translating"])
@@ -142,16 +142,23 @@ state("03b-panel-streaming-output", source=inject(
     f'state.status = "streaming"; state.source = {json.dumps(SAMPLE)}; state.draft = {json.dumps(SAMPLE)};'
     ' state.output = "季度业绩超出预期，";'
 ), scheduled=True, expect=["季度业绩超出预期，"])
-state("04-panel-done", steps=TRANSLATE_STEPS + RENDERS, expect=["季度业绩超出预期", "Recent"])
+state("04-panel-done", steps=TRANSLATE_STEPS + RENDERS, expect=["季度业绩超出预期", "Recent", "English  →  Chinese"], absent=[SAMPLE[:20], "Source"])
+state("04b-panel-edited", steps=[
+    *TRANSLATE_STEPS, *RENDERS,
+    {"action": "invoke", "target": {"key": "panel-input"}, "handler": "onChange", "args": [SAMPLE2]},
+    {"action": "render"},
+], expect=["Source", SAMPLE[:20], "季度业绩超出预期"])
 state("05-panel-done-dark", steps=TRANSLATE_STEPS + RENDERS, theme="dark", expect=["季度业绩超出预期"])
+HISTORY = {"action": "invoke", "target": {"key": "panel-history"}, "handler": "onClick"}
 state("06-panel-history", steps=[
     TRANSLATE_STEPS[0], TRANSLATE_STEPS[1], *RENDERS,
     {"action": "invoke", "target": {"key": "panel-input"}, "handler": "onChange", "args": [SAMPLE2]},
     {"action": "invoke", "target": {"key": "panel-action"}, "handler": "onClick"},
-    *RENDERS,
-], expect=["Recent", SAMPLE2[:20]])
+    *RENDERS, HISTORY, {"action": "render"},
+], expect=["Recent", "Back", SAMPLE[:20], SAMPLE2[:20]])
 state("07-panel-confirm-clear", steps=[
     TRANSLATE_STEPS[0], TRANSLATE_STEPS[1], *RENDERS,
+    HISTORY,
     {"action": "invoke", "target": {"key": "panel-clear-history"}, "handler": "onClick"},
     {"action": "render"},
 ], expect=["Clear 1 history item?"])
@@ -197,7 +204,7 @@ state("28-panel-capture-canceled", source=patch(BASE, [
     (SCHED, SCHED + "\n    state.support.capture = true; state.support.ocr = true;"),
 ]), scheduled=True,
       steps=[{"action": "invoke", "target": {"key": "panel-ocr"}, "handler": "onClick"}] + RENDERS,
-      expect=["Nothing to translate yet"], absent=["Couldn’t capture screen", "Screen recording"], tray_error=None)
+      expect=["Select text in any app"], absent=["Couldn’t capture screen", "Screen recording"], tray_error=None)
 
 # ── 查词 ───────────────────────────────────────────────────────
 # fixture 是真实捕获的查词流：整段 JSON 非法（音标缺引号），验证容错后词条卡片正常。
@@ -206,7 +213,7 @@ state("17-panel-word", source=patch(BASE, [
     (SCHED, "    await Promise.all([syncShortcut(state.inputs.shortcut), probeCapabilities(), "
             + start("serendipity", "SCENES.word", "Notes") + "]);"),
 ]), fx=fixture(translate_body=SSE_WORD), scheduled=True,
-      expect=["Pronunciation", "Senses", "Matches context", "ˌserənˈdɪpɪti"],
+      expect=["serendipity", "Finding that little bookshop", "Matches context", "ˌserənˈdɪpɪti"],
       absent=['"is_word"', "translated_text"])
 
 # 查词流式期间：字段还没到位时只能看到「正在查词…」，不能看见 JSON。
@@ -224,7 +231,7 @@ WORD_DONE = (SCHED_HEAD, SCHED_HEAD + '\n    state.status = "done"; state.source
 state("31-panel-word-speaking", source=patch(BASE, [WORD_SCENE, WORD_DONE]),
       fx=fixture(translate_body=SSE_WORD), scheduled=True,
       steps=[{"action": "invoke", "target": {"key": "word-speak"}, "handler": "onClick"}] + RENDERS,
-      expect=["Pronunciation"], absent=["Couldn’t", "failed"])
+      expect=["ˌserənˈdɪpɪti", "偶然的幸运"], absent=["Couldn’t", "failed"])
 
 # 查词流式期间：音标先到，词条卡片先出这一行（义项随后追加）。
 state("30-panel-word-partial", source=patch(BASE, [
@@ -232,11 +239,11 @@ state("30-panel-word-partial", source=patch(BASE, [
     (SCHED_HEAD, SCHED_HEAD + '\n    state.status = "streaming"; state.scene = SCENES.word;'
      ' state.draft = "serendipity";'
      ' state.word = { text: "机缘巧合", pronunciation: "ˌserənˈdɪpɪti", senses: [] };'),
-]), scheduled=True, expect=["Pronunciation", "ˌserənˈdɪpɪti"], absent=['"is_word"', "translated_text"])
+]), scheduled=True, expect=["ˌserənˈdɪpɪti"], absent=['"is_word"', "translated_text"])
 
 # ── 划词浮窗（把浮窗树当作面板渲染，仅用于自检） ─────────────────
 POP = patch(BASE, [POPOVER])
-state("18-popover-idle", source=POP, scheduled=True, expect=["Nothing to translate yet"])
+state("18-popover-idle", source=POP, scheduled=True, expect=["Select text in any app"])
 state("19-popover-streaming", source=patch(BASE, [
     POPOVER,
     (SCHED_HEAD, SCHED_HEAD + '\n    state.status = "streaming"; state.source = ' + json.dumps(SAMPLE)
@@ -384,7 +391,7 @@ def cross_check(report):
     if len(set(widths.values())) > 1:
         problems.append(f"面板操作槽宽度不一致：{widths}")
 
-    # 浮窗：头部下拉与页脚元信息必须左对齐（同一 16px 内缩）
+    # 浮窗：头部图标与页脚元信息必须左对齐（同一 20px 内缩）
     for row in report:
         if not row["name"].startswith(("18-", "19-", "20-", "21-", "22-", "23-")) or not row.get("image"):
             continue
@@ -429,7 +436,7 @@ def main():
             "source": item["source"],
             "tree": True,
             "fixture": item["fixture"],
-            "screenshot": {"target": "panel", "theme": item["theme"], "width": 440, "height": 520, "scale": 2},
+            "screenshot": {"target": "panel", "theme": item["theme"], "width": 440, "height": 340 if "popover" in item["name"] else 410, "scale": 2},
         }
         if item["scheduled"]:
             body["scheduled"] = True

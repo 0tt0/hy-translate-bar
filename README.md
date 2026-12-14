@@ -31,14 +31,14 @@ There is nothing to sign in to and nothing to configure. On first use the dashbo
 - Set an optional global shortcut: it translates the current selection and opens the popover, or opens the panel when nothing is selected.
 
 **A panel for typing, pasting and dropping**
-- `Cmd/Ctrl+Enter` to translate, streaming output, plus the detected language, character count and elapsed time.
+- Press `Cmd/Ctrl+Enter` to translate. The result streams below the original text. Hover over the language pair to see the elapsed time.
 - Drop an image on the panel (or the menu bar icon), paste one, or crop a screen region — the text is recognized and translated.
 
 **Word lookups** — pronunciation (click the speaker to hear it), part of speech, senses, a context match and bilingual examples, filled in as the answer streams.
 
 **Translate your way** — 38 languages plus Auto, and 9 styles: default, academic, casual, popular science, business, news, promotional, novel and legal.
 
-**Recent history** — the last 20 translations, one click to restore (its language and style come back with it), and a confirmed clear.
+**Recent history** — open **Recent** to browse the last 20 translations. Select one to restore its text, language and style, or press `Esc` to return to your draft. Clearing history requires confirmation.
 
 **Fits the host** — light and dark themes from Metrix.Bar, and a flat panel surface.
 

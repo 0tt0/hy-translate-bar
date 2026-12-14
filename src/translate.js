@@ -33,6 +33,9 @@ export function beginRun() {
 
 export const isCurrent = (token) => current?.id === token.id;
 
+export const resolveTarget = (source) =>
+  target() === "auto" ? pickAutoTarget(source, UI_LOCALE) : normalizeLang(target());
+
 /**
  * 发起一次翻译。调用方立即返回，任务在钩子之外继续；
  * keepAlive 由宿主在 selection-action 事件里提供，用于保活。
@@ -44,7 +47,8 @@ export function translate({ text, scene = SCENES.auto, sourceApp = "", truncated
   const token = beginRun();
   resetResult({ source, sourceApp, truncated, scene });
 
-  const targetLang = target() === "auto" ? pickAutoTarget(source, UI_LOCALE) : normalizeLang(target());
+  const targetLang = resolveTarget(source);
+  state.resultTarget = targetLang;
   const styleValue = style();
   state.status = "streaming";
   repaint();
@@ -153,6 +157,7 @@ export function restore(entry) {
   state.output = entry.output;
   state.word = entry.word || null;
   state.detected = entry.detected ? { code: entry.detected, label: "" } : null;
+  state.resultTarget = entry.target || "";
   if (entry.target) state.targetOverride = normalizeLang(entry.target);
   if (entry.style) state.styleOverride = entry.style;
   state.status = "done";

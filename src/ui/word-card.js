@@ -1,11 +1,10 @@
 // 查词卡片：音标、词性、释义、例句。
 
-import { iconButton } from "./node.js";
+import { h, iconButton } from "./node.js";
 import { ICON } from "../icons.js";
 import { state } from "../state.js";
 import { speak } from "../speech.js";
 import { tr } from "../i18n.js";
-import { h } from "./node.js";
 
 /** 朗读按钮：读的是**源词**（查的是外语词），语言用上游检测到的源语言。 */
 function speakButton(langCode) {
@@ -21,73 +20,68 @@ function speakButton(langCode) {
   );
 }
 
-export function wordCard(word, langCode = "") {
-  const children = [];
-  const speaker = speakButton(langCode);
+export const hasWordDetails = (word) => !!(word?.pronunciation || word?.senses?.length);
 
-  if (word.pronunciation) {
-    children.push(
+export function wordCard(word, langCode, showTitle) {
+  // 查词信封尚未流出有效字段时保留加载态。
+  if (!hasWordDetails(word)) return null;
+  return h(
+    "Column",
+    { tw: "w-full gap-3" },
+    h(
+      "Row",
+      { tw: "w-full items-center gap-2 flex-wrap" },
+      showTitle ? h("Text", { text: state.source, tw: "text-[24px] font-serif font-semibold text-text", wrap: true }) : null,
+      word.pronunciation
+        ? h("Text", {
+            text: word.pronunciation,
+            tooltip: tr("Pronunciation"),
+            tw: "text-[14px] text-textMuted",
+            wrap: true,
+          })
+        : null,
+      speakButton(langCode),
+    ),
+    (word.senses || []).map((sense, index) =>
       h(
-        "Row",
-        { tw: "items-center gap-2 flex-wrap" },
-        h("Text", { text: tr("Pronunciation"), tw: "text-[11px] font-semibold text-textMuted" }),
-        h("Text", { text: word.pronunciation, tw: "text-[13px] text-text font-mono" }),
-        speaker,
-      ),
-    );
-  }
-
-  if (word.senses?.length) {
-    children.push(
-      h(
-        "Row",
-        { tw: "w-full items-center justify-between gap-2" },
-        h("Text", { text: tr("Senses"), tw: "text-[11px] font-semibold text-textMuted" }),
-        // 没有音标行时，朗读按钮落在这一行，保证总能点到。
-        word.pronunciation ? null : speaker,
-      ),
-    );
-    for (const [index, sense] of word.senses.entries()) {
-      children.push(
+        "Column",
+        { key: `sense-${index}`, tw: "w-full gap-2" },
         h(
-          "Column",
-          { key: `sense-${index}`, tw: "w-full gap-1" },
-          h(
-            "Row",
-            { tw: "items-start gap-2" },
-            sense.pos
-              ? h("Text", { text: sense.pos, tw: "text-[11px] font-semibold text-accent shrink-0" })
-              : null,
-            h("Text", {
-              text: sense.definition,
-              tw: "text-[13px] text-text leading-snug flex-1 min-w-0",
-              wrap: true,
-            }),
-            sense.contextMatch
-              ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-success shrink-0" })
-              : null,
-          ),
-          sense.exampleSource || sense.exampleTarget
-            ? h(
-                "Column",
-                { tw: "w-full gap-0.5 pl-2 border-l-2 border-border" },
-                h("Text", {
-                  text: `${tr("Example")} · ${sense.exampleSource}`,
-                  tw: "text-[12px] text-textMuted leading-snug",
-                  wrap: true,
-                }),
-                h("Text", {
-                  text: sense.exampleTarget,
-                  tw: "text-[12px] text-text leading-snug",
-                  wrap: true,
-                }),
-              )
+          "Row",
+          { tw: "w-full items-start gap-2" },
+          sense.pos
+            ? h("Text", { text: sense.pos, tw: "text-[13px] italic font-medium text-textMuted shrink-0" })
+            : null,
+          h("Text", {
+            text: sense.definition,
+            tw: "text-[15px] text-text leading-normal flex-1 min-w-0",
+            wrap: true,
+          }),
+          sense.contextMatch
+            ? h("Text", { text: tr("Matches context"), tw: "text-[11px] text-textMuted shrink-0" })
             : null,
         ),
-      );
-    }
-  }
-
-  // 字段还没流出来时不要渲染空卡片（会变成一块空白，比 loading 更差）。
-  return children.length ? h("Column", { tw: "w-full gap-2" }, children) : null;
+        sense.exampleSource || sense.exampleTarget
+          ? h(
+              "Column",
+              { tw: "w-full gap-1 pl-3 border-l-2 border-text/35" },
+              sense.exampleSource
+                ? h("Text", {
+                    text: sense.exampleSource,
+                    tw: "text-[15px] font-serif text-text leading-snug",
+                    wrap: true,
+                  })
+                : null,
+              sense.exampleTarget
+                ? h("Text", {
+                    text: sense.exampleTarget,
+                    tw: "text-[14px] text-textMuted leading-snug",
+                    wrap: true,
+                  })
+                : null,
+            )
+          : null,
+      ),
+    ),
+  );
 }

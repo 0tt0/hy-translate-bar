@@ -5,7 +5,7 @@ const STRINGS = {
   "zh-Hans": {
     "Hy Translate": "黑燕翻译",
     "Translate": "翻译",
-    "Auto": "自动",
+    "Default style": "默认风格",
 
     "Type or paste text to translate…": "输入或粘贴要翻译的内容…",
     "Translating…": "正在翻译…",
@@ -18,7 +18,11 @@ const STRINGS = {
     "Hide source": "收起原文",
     "Truncated": "已截断",
 
-    "Recent": "最近",
+    "Recent": "最近翻译",
+    "Back": "返回",
+    "Translation": "译文",
+    "Translate to {lang}": "翻译为{lang}",
+    "Auto target": "自动选择语言",
     "Clear history": "清空历史",
     "Clear 1 history item?": "清空 1 条历史记录？",
     "Clear {n} history items?": "清空 {n} 条历史记录？",
@@ -39,8 +43,7 @@ const STRINGS = {
     "Clear input": "清空输入",
     "Drop to OCR and translate": "松手识别文字并翻译",
 
-    "Nothing to translate yet": "还没有可翻译的内容",
-    "Type, paste, select text anywhere, or drop an image.": "输入、粘贴、在任意位置划词，或拖入图片。",
+    "Select text in any app to translate it, or drop an image here.": "也可以在其他应用中划词，或直接拖入图片。",
 
     "Translation failed": "翻译失败",
     "Request failed. Please retry.": "请求失败，请重试。",
@@ -68,8 +71,6 @@ const STRINGS = {
     "Play pronunciation": "朗读",
     "Stop pronunciation": "停止朗读",
     "Pronunciation": "音标",
-    "Senses": "释义",
-    "Example": "例句",
     "Matches context": "符合语境",
 
     "Screenshot": "截图",

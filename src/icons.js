@@ -5,6 +5,7 @@
 
 export const ICON = {
   translate: "ri:translate",
+  book: "ri:book-open-line",
   copy: "ri:file-copy-line",
   check: "ri:check-line",
   retry: "ri:refresh-line",

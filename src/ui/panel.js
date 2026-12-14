@@ -1,48 +1,47 @@
-// 主面板：头部（语言 / 风格）、输入区、结果卡片、历史。
+// 主面板：头部（语言 / 风格）、输入区、译文、历史与操作栏。
 
 import { state, busy, repaint } from "../state.js";
 import { clearHistory } from "../history.js";
-import { submitDraft, retry, restore } from "../translate.js";
+import { submitDraft, retry, restore, stop } from "../translate.js";
 import { copyOutput } from "../clipboard.js";
 import { captureScreen, onFileDrop, onPaste, onTransferDrop } from "../image.js";
-import { ACTION_WIDTH, HISTORY_SHOWN, PANEL } from "../constants.js";
+import { ACTION_WIDTH, PANEL } from "../constants.js";
 import { clip } from "../format.js";
 import { langLabel } from "../langs.js";
 import { ZH, tr, fill } from "../i18n.js";
 import { ICON } from "../icons.js";
-import { h, icon, iconButton, toast, SURFACE } from "./node.js";
+import { h, icon, iconButton, toast, brandIcon, rule, SURFACE } from "./node.js";
 import { langSelect, styleSelect } from "./selects.js";
 import {
-  metaText,
+  resultMeta,
   resultBody,
   sourceBlock,
   errorView,
   emptyView,
   retryButton,
-  stopButton,
   copyButton,
 } from "./result.js";
 
 function header() {
   return h(
     "Row",
-    { tw: "w-full items-center justify-between px-4 pt-3 pb-2 gap-2" },
+    { tw: "w-full items-center justify-between px-5 pt-4 pb-2 gap-1 flex-wrap" },
     h(
       "Row",
-      { tw: "items-center gap-2 flex-1 min-w-0" },
-      icon(ICON.translate, 16, "textMuted"),
+      { tw: "items-center gap-1 shrink-0" },
+      brandIcon(),
       h("Text", {
         text: tr("Hy Translate"),
         tooltip: tr("Hy Translate"),
-        tw: "text-[14px] font-semibold text-text truncate min-w-0",
+        tw: "text-[14px] font-semibold text-text",
         maxLines: 1,
       }),
     ),
     h(
       "Row",
-      { tw: "items-center gap-1.5 shrink-0" },
-      styleSelect("panel-style", 96),
-      langSelect("panel-lang", 112),
+      { tw: "items-center gap-1 shrink-0" },
+      styleSelect("panel-style"),
+      langSelect("panel-lang"),
     ),
   );
 }
@@ -60,20 +59,21 @@ function dropOverlay() {
 }
 
 function inputArea() {
-  const meta = metaText();
-  const submitHint = $metrix.platform === "darwin" ? "⌘↵" : "Ctrl+↵";
+  const count = state.draft.trim().length;
   return h(
     "Column",
-    { tw: "w-full px-4 pt-1 pb-2 gap-2 relative" },
+    { tw: "w-full px-5 pt-2 pb-2 gap-2 relative" },
     state.dropHover ? dropOverlay() : null,
-    h("TextArea", {
+    h("TextAreaBase", {
+      tw: "font-serif text-[17px] leading-[24px] text-text",
       key: "panel-input",
       value: state.draft,
       placeholder: tr("Type or paste text to translate…"),
-      lines: [3, 5],
+      lines: [!count && state.source ? 1 : 3, 4],
       fillWidth: true,
       onChange: (value) => {
         state.draft = value;
+        state.showHistory = false;
         repaint();
       },
       onPaste: () => {
@@ -85,8 +85,7 @@ function inputArea() {
       "Row",
       { tw: "w-full items-center justify-between gap-2" },
       h("Text", {
-        text: meta,
-        tooltip: meta,
+        text: count ? fill("{n} chars", { n: count }) : "",
         tw: "text-[11px] text-textMuted truncate tabular-nums min-w-0 flex-1",
         maxLines: 1,
       }),
@@ -110,25 +109,11 @@ function inputArea() {
           tr("Clear input"),
           () => {
             state.draft = "";
+            state.showHistory = false;
             repaint();
           },
           { disabled: !state.draft },
         ),
-        // 固定宽度槽：提交按钮与停止按钮等宽，切换时不推挤左侧。
-        busy()
-          ? h(
-              "Row",
-              { key: "panel-action", width: ACTION_WIDTH, shrink: 0, tw: "items-center justify-end" },
-              stopButton("panel-stop"),
-            )
-          : h("PrimaryButton", {
-              key: "panel-action",
-              width: ACTION_WIDTH,
-              shrink: 0,
-              text: `${tr("Translate")} ${submitHint}`,
-              disabled: !state.draft.trim(),
-              onClick: submitDraft,
-            }),
       ),
     ),
     state.shortcutError
@@ -137,12 +122,75 @@ function inputArea() {
   );
 }
 
-function resultCard() {
+function footer() {
+  const isBusy = busy();
+  const enabled = isBusy || !!state.draft.trim();
+  const label = isBusy ? tr("Stop") : tr("Translate");
+  const historyLabel = state.showHistory ? tr("Back") : tr("Recent");
+  return h(
+    "Row",
+    { tw: "w-full items-center justify-between px-5 py-2.5 gap-2 bg-[#a1844c]/[7%] rounded-b-[9px]" },
+    h(
+      "ButtonBase",
+      {
+        key: "panel-history",
+        label: historyLabel,
+        disabled: !state.history.length || isBusy,
+        tw: "items-center gap-2 rounded py-1.5 hover:bg-surfaceHover disabled:opacity-50",
+        onClick: () => {
+          state.showHistory = !state.showHistory;
+          repaint();
+        },
+      },
+      icon(state.showHistory ? ICON.close : ICON.book),
+      h("Text", {
+        text: historyLabel,
+        tw: "text-[12px] font-medium text-text",
+      }),
+      state.history.length && !state.showHistory
+        ? h("Text", { text: String(state.history.length), tw: "text-[12px] text-textMuted tabular-nums" })
+        : null,
+    ),
+    h(
+      "ButtonBase",
+      {
+        key: "panel-action",
+        label,
+        width: ACTION_WIDTH,
+        disabled: !enabled,
+        onClick: isBusy ? stop : submitDraft,
+        tw: "h-8 items-center justify-center gap-3 rounded-md bg-inverse hover:bg-inverse/85 pressed:bg-inverse/75 disabled:bg-text/5 shrink-0",
+      },
+      h("Text", {
+        text: label,
+        tw: `text-[13px] font-semibold ${enabled ? "text-inverseText" : "text-textMuted"}`,
+      }),
+      isBusy
+        ? icon(ICON.stop, 16, "inverseText")
+        : h("Text", {
+            text: $metrix.platform === "darwin" ? "⌘ ↵" : "Ctrl ↵",
+            tw: `text-[11px] font-medium ${enabled ? "text-inverseText/75" : "text-textMuted"}`,
+          }),
+    ),
+  );
+}
+
+function resultSection() {
+  if (state.status === "error") {
+    return h("Column", { tw: "w-full" }, sourceBlock("panel"), errorView());
+  }
+  if (state.status === "idle" && !state.output) return emptyView(false);
   return h(
     "Column",
-    { tw: "w-full rounded-[10px] bg-surfaceHover border border-border p-3 gap-2" },
-    sourceBlock("panel", [retryButton("panel-retry", busy()), copyButton("panel-copy")]),
-    h("Divider"),
+    { tw: "w-full gap-2" },
+    h(
+      "Row",
+      { tw: "w-full items-center justify-between gap-2" },
+      resultMeta(tr("Translation")),
+      retryButton("panel-retry", busy()),
+      copyButton("panel-copy"),
+    ),
+    sourceBlock("panel"),
     resultBody("panel"),
   );
 }
@@ -155,8 +203,8 @@ function historyRow(entry, index) {
       key: `hist-${index}-${entry.at || 0}`,
       label: title,
       fillWidth: true,
-      padding: [8, 10],
-      radius: 8,
+      padding: [8, 0],
+      radius: 4,
       cursor: "pointer",
       hover: { background: "surfaceHover" },
       pressed: { background: "surfacePressed" },
@@ -172,7 +220,7 @@ function historyRow(entry, index) {
         { tw: "w-full items-center justify-between gap-2 min-w-0" },
         h("Text", {
           text: title,
-          tw: "text-[13px] font-medium text-text truncate flex-1 min-w-0",
+          tw: "text-[14px] font-medium text-text truncate flex-1 min-w-0",
           maxLines: 1,
         }),
         h("Text", {
@@ -190,7 +238,6 @@ function historyRow(entry, index) {
 }
 
 function historySection() {
-  if (!state.history.length) return null;
   return h(
     "Column",
     { tw: "w-full gap-1.5" },
@@ -206,7 +253,7 @@ function historySection() {
     h(
       "Column",
       { tw: "w-full gap-0.5" },
-      state.history.slice(0, HISTORY_SHOWN).map((entry, index) => historyRow(entry, index)),
+      state.history.map((entry, index) => historyRow(entry, index)),
     ),
   );
 }
@@ -233,13 +280,14 @@ export function renderPanel() {
   const shortcuts = state.confirmClear
     ? {}
     : {
-        "CmdOrCtrl+R": retry,
+        ...(!state.showHistory ? { "CmdOrCtrl+R": retry } : {}),
         // 草稿非空时把 ⌘C 留给输入框选区。
-        ...(state.output && !state.draft ? { "CmdOrCtrl+C": () => void copyOutput() } : {}),
-        ...(state.draft
+        ...(state.output && !state.draft && !state.showHistory ? { "CmdOrCtrl+C": () => void copyOutput() } : {}),
+        ...(state.showHistory || state.draft
           ? {
               Escape: () => {
-                state.draft = "";
+                if (state.showHistory) state.showHistory = false;
+                else state.draft = "";
                 repaint();
               },
             }
@@ -269,20 +317,19 @@ export function renderPanel() {
       { fillWidth: true, maxWidth: PANEL.maxWidth, grow: 1, minHeight: 0 },
       header(),
       inputArea(),
+      rule(),
       h(
         "Scroll",
-        { key: "panel-scroll", grow: 1, minHeight: 0, fillWidth: true, padding: [8, 16, 12, 16] },
-        h(
-          "Column",
-          { tw: "w-full gap-4" },
-          state.status === "error"
-            ? errorView(false)
-            : state.status !== "idle" || state.output
-              ? resultCard()
-              : emptyView(false),
-          historySection(),
-        ),
+        {
+          key: state.showHistory ? "panel-list" : `panel-scroll-${state.renderKey}`,
+          grow: 1,
+          minHeight: 0,
+          fillWidth: true,
+          padding: [10, 20, 16, 20],
+        },
+        state.showHistory ? historySection() : resultSection(),
       ),
+      footer(),
     ),
     h("AlertDialog", {
       key: "confirm-clear-history",
@@ -295,7 +342,10 @@ export function renderPanel() {
       buttons: [tr("Clear"), tr("Cancel")],
       onAction: (index) => {
         state.confirmClear = false;
-        if (index === 0) clearHistory();
+        if (index === 0) {
+          clearHistory();
+          state.showHistory = false;
+        }
         repaint();
       },
       onDismiss: () => {

@@ -1,12 +1,13 @@
-// 原生节点与原子件：节点构造、图标按钮、Spinner 槽、Toast、占位块。
+// 原生节点与原子件：节点构造、图标按钮、分隔线、Toast、错误提示。
 
+import { ICON } from "../icons.js";
 import { state, repaint } from "../state.js";
 
 /**
  * 面板 / 浮窗根节点的表面样式。根元素用 material="transparent" 去掉了宿主的外层阴影、
  * 填充与边框，所以背景、边框与圆角由这里自绘（刻意不加阴影）。
  */
-export const SURFACE = "bg-surface border border-border rounded-[10px]";
+export const SURFACE = "bg-background border border-text/15 rounded-[10px]";
 
 /** 构造原生节点；children 里的 null / undefined / false 会被丢弃。 */
 export const h = (type, props, ...children) => ({
@@ -24,6 +25,10 @@ export const icon = (name, size = 16, color = "textMuted") =>
     ...(color ? { textColor: color } : {}),
     shrink: 0,
   });
+
+export const brandIcon = () => icon(ICON.translate, 18, "text");
+
+export const rule = () => h("Box", { tw: "h-px mx-5 bg-text/10 shrink-0" });
 
 /** 28×28 的图标按钮。 */
 export function iconButton(
@@ -43,7 +48,7 @@ export function iconButton(
       tooltip: shortcut ? `${label} (${shortcut})` : label,
       width: 28,
       height: 28,
-      radius: 8,
+      radius: 5,
       alignItems: "center",
       justify: "center",
       shrink: 0,
@@ -80,32 +85,13 @@ export function toast() {
   });
 }
 
-/** 空态 / 错误态的统一占位。 */
-export function placeholder(
-  name,
-  title,
-  detail,
-  { danger = false, tooltip = "", action = null, compact = false } = {},
-) {
-  const tip = tooltip ? { tooltip } : {};
+/** 错误态的提示与操作。 */
+export function errorMessage(title, detail, action) {
+  const tip = detail ? { tooltip: detail } : {};
   return h(
     "Column",
-    { tw: `w-full items-center justify-center ${compact ? "py-5 px-3" : "py-8 px-4"} gap-2` },
-    danger
-      ? icon(name, 24, "danger")
-      : h(
-          "Box",
-          {
-            width: 48,
-            height: 48,
-            radius: 24,
-            background: "surfaceHover",
-            alignItems: "center",
-            justify: "center",
-            shrink: 0,
-          },
-          icon(name, 24, "textMuted"),
-        ),
+    { tw: "w-full items-center justify-center py-5 px-3 gap-2" },
+    icon(ICON.warning, 24, "danger"),
     h("Text", {
       text: title,
       tw: "text-[14px] font-semibold text-text text-center",

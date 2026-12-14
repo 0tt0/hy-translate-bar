@@ -23,7 +23,10 @@ export function reason(err) {
   const status = Number(err?.status || 0);
   const raw = (typeof err === "string" ? err : String(err?.message ?? "")).trim();
   const text = raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
-  if (status) return `HTTP ${status}${text ? `: ${text}` : ""}`;
+  if (status) {
+    const label = `HTTP ${status}`;
+    return text && text !== label ? `${label}: ${text}` : label;
+  }
   return text || tr("Request failed. Please retry.");
 }
 

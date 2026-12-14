@@ -21,7 +21,6 @@ export const WORD_MAX = 64;
 // ── 历史：localStorage，有界 ────────────────────────────────────
 export const HISTORY_KEY = "hy-translate.history";
 export const HISTORY_MAX = 20;
-export const HISTORY_SHOWN = 6;
 export const HISTORY_FIELD_MAX = 2_000;
 export const HISTORY_SENSES_MAX = 3;
 
@@ -31,8 +30,8 @@ export const FLUSH_MS = 50;
 /** 复制成功后的图标反馈时长。 */
 export const COPY_FLASH_MS = 1_500;
 /** 输入区右侧操作槽的固定宽度：提交按钮与停止按钮等宽，切换时不推挤左侧。 */
-export const ACTION_WIDTH = 136;
-export const PANEL = { width: 440, height: 520, maxWidth: 560 };
+export const ACTION_WIDTH = 118;
+export const PANEL = { width: 440, height: 410, maxWidth: 560 };
 export const POPOVER = { width: 440, height: 340 };
 
 // ── 发音：有道词典的公开 mp3 接口（需在 <permissions> 里声明域名） ──
